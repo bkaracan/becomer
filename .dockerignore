@@ -1,0 +1,24 @@
+# Dependencies & build artifacts
+node_modules
+dist
+.angular
+out-tsc
+coverage
+tmp
+
+# Git, IDE & agent files
+.git
+.github
+.gitignore
+.vscode
+.idea
+.agents
+
+# Environment & local docs / non-runtime assets
+.env
+.env.*
+docs
+/*.html
+/*.md
+Becomer-logo.jpg
+npm-debug.log*

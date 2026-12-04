@@ -1,0 +1,254 @@
+<div class="space-y-6 animate-fade-in">
+  <div class="flex items-center justify-between">
+    <button
+      type="button"
+      (click)="backToProgram.emit()"
+      class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-subtle)] text-xs font-semibold text-[var(--color-text-muted)] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+    >
+      <span>←</span>
+      <span>Günün Alışkanlıklarına Dön</span>
+    </button>
+    <div
+      class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] text-xs font-mono"
+    >
+      <span class="text-base">🎖️</span>
+      <span class="text-[var(--color-text-muted)]">Toplam Rozet:</span>
+      <strong class="text-emerald-600 dark:text-emerald-400 font-black">{{
+        totalBadgesEarned()
+      }}</strong>
+    </div>
+  </div>
+
+  <!-- 4. YASA DOYURUCU KIL: KATEGORİ ROZETLERİ VE KÜME TERFİ SİSTEMİ -->
+  <section
+    id="category-tiers-section"
+    class="p-6 md:p-8 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs space-y-6"
+  >
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-base">🏆</span>
+          <h2 class="text-lg font-bold text-[var(--color-text-main)]">
+            4. Yasa Doyurucu Kıl: Kategori Rozetleri & Küme Terfi Sistemi
+          </h2>
+          <span
+            class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold border border-emerald-500/20"
+          >
+            Sürdürülebilir Ödül Motoru
+          </span>
+          <button
+            type="button"
+            (click)="explainerToggled.emit('tiers')"
+            class="text-xs px-2 py-0.5 rounded-full border border-emerald-500/30 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 transition-colors cursor-pointer"
+            title="Küme terfi sistemi nasıl çalışır?"
+          >
+            ⓘ Küme Sistemi Nedir?
+          </button>
+        </div>
+        <p class="text-xs text-[var(--color-text-muted)] mt-1">
+          Görevlerinizi tamamladıkça ilgili kategoride rozet kazanırsınız. Rozetler biriktikçe
+          küme atlarsınız:
+          <strong class="text-amber-600 dark:text-amber-400">10 Bronz</strong> ➔
+          <strong class="text-slate-500 dark:text-slate-300">25 Gümüş</strong> ➔
+          <strong class="text-amber-500 dark:text-amber-300">50 Altın</strong> ➔
+          <strong class="text-teal-600 dark:text-teal-400">100 Platin</strong> ➔
+          <strong class="text-cyan-600 dark:text-cyan-400">💎 Elmas</strong>!
+        </p>
+      </div>
+
+      <div
+        class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] text-xs font-mono shrink-0 shadow-2xs"
+      >
+        <span class="text-base">🎖️</span>
+        <span class="text-[var(--color-text-muted)]">Toplam Rozet:</span>
+        <strong class="text-emerald-600 dark:text-emerald-400 text-sm font-black">{{
+          totalBadgesEarned()
+        }}</strong>
+      </div>
+    </div>
+
+    @if (activeExplainer() === 'tiers') {
+      <div
+        class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs space-y-2 text-[var(--color-text-main)]"
+      >
+        <div
+          class="font-bold text-emerald-600 dark:text-emerald-400 flex items-center justify-between"
+        >
+          <span>💡 4. Yasa (Doyurucu Kıl) Rozet & Küme Kademeleri</span>
+          <button
+            type="button"
+            (click)="explainerToggled.emit('tiers')"
+            class="text-[var(--color-text-muted)] hover:text-rose-500 cursor-pointer"
+          >
+            ✕ Kapat
+          </button>
+        </div>
+        <p class="leading-relaxed">
+          Bir alışkanlığı sürdürmenin en kesin yolu, her eylemin ardından anında tatmin edici
+          bir zafer hissi yaşamaktır. Her tamamlanan görev, o kategoride 1 rozet kazandırır ve
+          küme ilerleme çubuğunuzu doldurur:
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-1 text-[11px]">
+          <div class="p-2.5 rounded-xl bg-[var(--color-bg-card)] border border-amber-600/30 space-y-1">
+            <div class="font-bold text-amber-600 flex items-center gap-1">
+              <span>🥉</span> Bronz Küme
+            </div>
+            <div class="text-[var(--color-text-muted)]">
+              Başlangıç kademesi. <strong>10 bronz rozet</strong> toplayınca Gümüş'e terfi edersiniz.
+            </div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[var(--color-bg-card)] border border-slate-400/30 space-y-1">
+            <div class="font-bold text-slate-400 flex items-center gap-1">
+              <span>🥈</span> Gümüş Küme
+            </div>
+            <div class="text-[var(--color-text-muted)]">
+              Gelişim kademesi. Bu kümede <strong>25 gümüş rozet</strong> toplayınca Altın'a terfi edersiniz.
+            </div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[var(--color-bg-card)] border border-amber-400/30 space-y-1">
+            <div class="font-bold text-amber-400 flex items-center gap-1">
+              <span>🥇</span> Altın Küme
+            </div>
+            <div class="text-[var(--color-text-muted)]">
+              Ustalık kademesi. Bu kümede <strong>50 altın rozet</strong> toplayınca Platin'e terfi edersiniz.
+            </div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[var(--color-bg-card)] border border-teal-400/30 space-y-1">
+            <div class="font-bold text-teal-400 flex items-center gap-1">
+              <span>💠</span> Platin Küme
+            </div>
+            <div class="text-[var(--color-text-muted)]">
+              İleri ustalık. Bu kümede <strong>100 platin rozet</strong> toplayınca Elmas'a terfi edersiniz.
+            </div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[var(--color-bg-card)] border border-cyan-400/30 space-y-1">
+            <div class="font-bold text-cyan-400 flex items-center gap-1">
+              <span>💎</span> Elmas Küme
+            </div>
+            <div class="text-[var(--color-text-muted)]">
+              Zirve Grandmaster. Kategorinin tartışmasız efsane seviyesi.
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- 8 Kategori Kartı Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-2">
+      @for (tier of categoryTiers(); track tier.category) {
+        <div
+          class="relative p-5 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-subtle)]/70 transition-all duration-300 space-y-4 group shadow-xs hover:shadow-md overflow-hidden"
+          [ngClass]="getTierCardStyle(tier.currentTier)"
+        >
+          <div
+            class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-gradient-to-br pointer-events-none blur-2xl opacity-60 group-hover:opacity-100 transition-opacity"
+            [ngClass]="getTierGlowStyle(tier.currentTier)"
+          ></div>
+
+          <div class="flex items-center justify-between gap-2 relative z-10">
+            <div class="flex items-center gap-2">
+              <div
+                class="w-11 h-11 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] flex items-center justify-center text-2xl shadow-2xs group-hover:scale-105 group-hover:border-indigo-500/30 transition-all shrink-0"
+              >
+                {{ tier.icon }}
+              </div>
+              <span
+                class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap"
+              >
+                {{ tier.totalBadgesEarned }} Rozet
+              </span>
+            </div>
+
+            <div
+              class="px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1.5 border backdrop-blur-md transition-all shrink-0 shadow-2xs group-hover:scale-105"
+              [ngClass]="getTierBadgeStyle(tier.currentTier)"
+            >
+              <span class="text-sm leading-none">{{ tier.currentTierIcon }}</span>
+              <span class="text-[11px] font-extrabold tracking-tight whitespace-nowrap">{{
+                tier.currentTierName
+              }}</span>
+            </div>
+          </div>
+
+          <div class="relative z-10 pt-0.5">
+            <h3 class="text-sm font-bold text-[var(--color-text-main)] tracking-tight leading-snug break-words">
+              {{ tier.categoryDisplayName }}
+            </h3>
+          </div>
+
+          <div class="space-y-2 relative z-10 pt-1">
+            <div class="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+              <span class="font-medium text-[11px]">Küme İçi İlerleme</span>
+              <div class="font-mono text-xs">
+                <strong class="text-[var(--color-text-main)] font-bold">{{
+                  tier.currentTierBadgeCount
+                }}</strong>
+                <span class="text-[var(--color-text-muted)]">
+                  / {{ tier.nextTierRequiredCount > 0 ? tier.nextTierRequiredCount : '∞' }}</span
+                >
+                <span class="ml-1 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400"
+                  >(%{{ tier.progressPercentage | number: '1.0-0' }})</span
+                >
+              </div>
+            </div>
+
+            <div
+              class="w-full bg-[var(--color-bg-subtle)] h-2 rounded-full overflow-hidden border border-[var(--color-border-subtle)] p-0.5"
+            >
+              <div
+                class="h-full bg-gradient-to-r rounded-full transition-all duration-500"
+                [ngClass]="getTierProgressGradient(tier.currentTier)"
+                [style.width.%]="tier.progressPercentage"
+              ></div>
+            </div>
+
+            <div class="flex items-center justify-between pt-0.5 text-[11px]">
+              @if (tier.nextTierRequiredCount > 0) {
+                <span class="text-[var(--color-text-muted)]">
+                  Hedef: <strong class="text-[var(--color-text-main)]">{{ tier.nextTierName }}</strong>
+                </span>
+                <span class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                  {{ tier.nextTierRequiredCount - tier.currentTierBadgeCount }} kaldı
+                </span>
+              } @else {
+                <span class="text-cyan-500 font-bold font-mono flex items-center gap-1">
+                  <span>💎</span>
+                  <span>Zirve Seviye: Grandmaster</span>
+                </span>
+              }
+            </div>
+          </div>
+
+          <div
+            class="pt-2 border-t border-[var(--color-border-subtle)] flex items-center justify-between text-[10px] text-[var(--color-text-muted)] relative z-10"
+          >
+            <div class="flex items-center gap-1.5 w-full">
+              @for (step of tierSteps; track step.idx) {
+                <div
+                  class="flex-1 flex flex-col items-center gap-1 group/step cursor-default"
+                  [title]="step.name + ' Küme'"
+                >
+                  <div
+                    class="w-full h-1 rounded-full transition-all"
+                    [class.bg-gradient-to-r]="getTierLevelIndex(tier.currentTier) >= step.idx"
+                    [class.from-indigo-500]="getTierLevelIndex(tier.currentTier) >= step.idx"
+                    [class.to-emerald-400]="getTierLevelIndex(tier.currentTier) >= step.idx"
+                    [class.bg-[var(--color-border-subtle)]]="getTierLevelIndex(tier.currentTier) < step.idx"
+                  ></div>
+                  <span
+                    class="text-[10px] transition-opacity"
+                    [class.opacity-100]="getTierLevelIndex(tier.currentTier) >= step.idx"
+                    [class.opacity-30]="getTierLevelIndex(tier.currentTier) < step.idx"
+                    [class.scale-110]="getTierLevelIndex(tier.currentTier) === step.idx"
+                  >
+                    {{ step.icon }}
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+</div>

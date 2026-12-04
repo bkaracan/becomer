@@ -56,6 +56,18 @@ export class AuthService {
     window.location.href = `${cleanBase}/oauth2/authorization/${provider}`;
   }
 
+  exchangeSocialCode(code: string): Observable<ApiResponse<AuthTokenResponse>> {
+    return this.http
+      .post<ApiResponse<AuthTokenResponse>>('/api/v1/auth/social/exchange', { code })
+      .pipe(
+        tap((response) => {
+          if (response.success && response.data) {
+            this.setSession(response.data.accessToken, response.data.user);
+          }
+        }),
+      );
+  }
+
   async initiateSsoLogin(): Promise<void> {
     const verifier = generateCodeVerifier();
     const challenge = await generateCodeChallenge(verifier);

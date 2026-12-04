@@ -4,8 +4,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { ToastService } from '@core/services/toast.service';
 
-import { TokenStorageService } from '@core/auth/token-storage.service';
-
 @Component({
   selector: 'app-auth-callback',
   standalone: true,
@@ -57,7 +55,6 @@ export class AuthCallbackComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
-  private readonly tokenStorage = inject(TokenStorageService);
   private readonly toastService = inject(ToastService);
 
   readonly status = signal<'loading' | 'success' | 'error'>('loading');
@@ -76,22 +73,20 @@ export class AuthCallbackComponent implements OnInit {
       return;
     }
 
-    const directToken =
-      this.route.snapshot.queryParamMap.get('token') ||
-      this.route.snapshot.queryParamMap.get('accessToken') ||
-      this.route.snapshot.queryParamMap.get('access_token');
-
-    if (directToken) {
-      this.tokenStorage.setAccessToken(directToken);
-      this.authService.fetchCurrentUser().subscribe({
-        next: (profileRes) => {
+    const socialCode = this.route.snapshot.queryParamMap.get('social_code');
+    if (socialCode) {
+      this.authService.exchangeSocialCode(socialCode).subscribe({
+        next: (res) => {
           this.status.set('success');
-          this.toastService.success(`Hoş geldiniz, ${profileRes.data.firstName}!`);
-          this.router.navigate(['/dashboard']);
+          const firstName = res.data?.user?.firstName;
+          this.toastService.success(firstName ? `Hoş geldiniz, ${firstName}!` : 'Giriş başarılı!');
+          this.router.navigate(['/dashboard'], { replaceUrl: true });
         },
         error: () => {
-          this.status.set('success');
-          this.router.navigate(['/dashboard']);
+          this.status.set('error');
+          const msg = 'Sosyal giriş kodu geçersiz veya süresi dolmuş. Lütfen tekrar giriş yapın.';
+          this.errorMessage.set(msg);
+          this.toastService.error(msg);
         },
       });
       return;
@@ -114,11 +109,11 @@ export class AuthCallbackComponent implements OnInit {
             next: (profileRes) => {
               this.status.set('success');
               this.toastService.success(`Hoş geldiniz, ${profileRes.data.firstName}!`);
-              this.router.navigate(['/dashboard']);
+              this.router.navigate(['/dashboard'], { replaceUrl: true });
             },
             error: () => {
               this.status.set('success');
-              this.router.navigate(['/dashboard']);
+              this.router.navigate(['/dashboard'], { replaceUrl: true });
             },
           });
         },

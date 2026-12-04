@@ -1,0 +1,135 @@
+<div class="space-y-6 animate-fade-in">
+  <div class="flex items-center justify-between">
+    <button
+      type="button"
+      (click)="backToProgram.emit()"
+      class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-subtle)] text-xs font-semibold text-[var(--color-text-muted)] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+    >
+      <span>←</span>
+      <span>Günün Alışkanlıklarına Dön</span>
+    </button>
+    <span class="text-xs text-[var(--color-text-muted)] font-mono">
+      Toplam Verilen Oy:
+      <strong class="text-indigo-600 dark:text-indigo-400">{{ totalIdentityVotes() }}</strong>
+    </span>
+  </div>
+
+  <!-- KİMLİK MATRİSİ: "KİME DÖNÜŞMEK İSTİYORSUN?" (James Clear) -->
+  <section
+    id="identity-matrix-section"
+    class="p-6 md:p-8 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs space-y-5"
+  >
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-base">🧬</span>
+          <h2 class="text-lg font-bold text-[var(--color-text-main)]">
+            Kimlik Matrisi (Identity Matrix)
+          </h2>
+          <span
+            class="text-xs px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold"
+          >
+            James Clear İlkesi
+          </span>
+          <button
+            type="button"
+            (click)="explainerToggled.emit('identity')"
+            class="text-xs px-2 py-0.5 rounded-full border border-indigo-500/30 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 transition-colors cursor-pointer"
+            title="Kimlik matrisi nasıl çalışır?"
+          >
+            ⓘ Bu Nedir?
+          </button>
+        </div>
+        <p class="text-xs text-[var(--color-text-muted)] mt-1">
+          "Her eylem, olmak istediğin insana verilmiş bir oydur." Alışkanlıklarını tamamladıkça
+          ilgili kimliğin oy sayısı ve seviyesi yükselir.
+        </p>
+      </div>
+      <div class="text-xs text-[var(--color-text-muted)] font-mono">
+        Toplam Verilen Oy:
+        <strong class="text-indigo-600 dark:text-indigo-400">{{ totalIdentityVotes() }}</strong>
+      </div>
+    </div>
+
+    @if (activeExplainer() === 'identity') {
+      <div
+        class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-xs space-y-2 text-[var(--color-text-main)] animate-fade-in"
+      >
+        <div
+          class="font-bold text-indigo-600 dark:text-indigo-400 flex items-center justify-between"
+        >
+          <span>💡 Kimlik Odaklı Alışkanlık Felsefesi (James Clear)</span>
+          <button
+            type="button"
+            (click)="explainerToggled.emit('identity')"
+            class="text-[var(--color-text-muted)] hover:text-rose-500 cursor-pointer"
+          >
+            ✕ Kapat
+          </button>
+        </div>
+        <p class="leading-relaxed">
+          Çoğu insan hedeflere odaklanır: <em>"50 kitap bitireceğim"</em> ya da
+          <em>"10 kilo vereceğim"</em>. Ancak kalıcı değişim kimlikten başlar:
+          <em>"Ben her gün okuyan biriyim"</em> veya <em>"Ben sağlıklı yaşayan biriyim"</em>.
+          Burada yaptığınız her küçük eylem, o kimliğe verilen somut bir
+          <strong>oy</strong> niteliğindedir. Oylar biriktikçe kimlik seviyeniz artar.
+        </p>
+      </div>
+    }
+
+    <!-- Kimlik Kartları Grid (8 Dengeli Yaşam Kimliği) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      @for (identity of identities(); track identity.id) {
+        <div
+          class="p-4 rounded-2xl border transition-all space-y-3"
+          [class.border-indigo-500/30]="selectedIdentityFilter() === identity.id"
+          [class.bg-indigo-500/5]="selectedIdentityFilter() === identity.id"
+          [class.border-[var(--color-border-subtle)]]="selectedIdentityFilter() !== identity.id"
+          [class.bg-[var(--color-bg-subtle)]]="selectedIdentityFilter() !== identity.id"
+        >
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span
+                class="text-2xl p-2 rounded-xl bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)]"
+              >
+                {{ identity.icon }}
+              </span>
+              <div>
+                <h3 class="text-xs font-bold text-[var(--color-text-main)]">
+                  {{ identity.name }}
+                </h3>
+                <span class="text-[10px] text-[var(--color-text-muted)]"
+                  >Seviye {{ identity.level }}</span
+                >
+              </div>
+            </div>
+            <div class="text-right">
+              <div
+                class="text-sm font-extrabold font-mono text-indigo-600 dark:text-indigo-400"
+              >
+                {{ identity.totalVotes }} Oy
+              </div>
+              <div class="text-[9px] text-[var(--color-text-muted)]">
+                Hedef: {{ identity.votesThreshold }}
+              </div>
+            </div>
+          </div>
+
+          <p
+            class="text-[11px] text-[var(--color-text-muted)] italic text-center px-1 min-h-[32px] flex items-center justify-center"
+          >
+            "{{ identity.tagline }}"
+          </p>
+
+          <!-- Cam Fanus ve 3D Bilye (Misket) Oy Sandığı -->
+          <app-glass-marble-jar
+            [votes]="identity.totalVotes"
+            [threshold]="identity.votesThreshold"
+            [color]="identity.color"
+            [identityName]="identity.name"
+          />
+        </div>
+      }
+    </div>
+  </section>
+</div>
