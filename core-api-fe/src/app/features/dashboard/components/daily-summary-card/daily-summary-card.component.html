@@ -1,0 +1,319 @@
+<!-- OTOMATİK GÜN SONU KAZANIM ÖZETİ KARTI -->
+<div
+  id="daily-summary-section"
+  class="p-6 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs space-y-4"
+>
+  <!-- Başlık Satırı -->
+  <div class="flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="text-base">📊</span>
+      <h3 class="text-base font-bold text-[var(--color-text-main)]">Günün Özeti</h3>
+    </div>
+    <span
+      class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+      [ngClass]="momentumStatus().badgeClass"
+    >
+      {{ momentumStatus().badge }}
+    </span>
+  </div>
+
+  <!-- Dinamik Momentum Başlığı & İlerleme Barı -->
+  <div class="space-y-2">
+    <div class="text-xs font-bold text-[var(--color-text-main)] leading-snug">
+      {{ momentumStatus().headline }}
+    </div>
+    <p class="text-[11px] text-[var(--color-text-muted)] leading-relaxed">
+      {{ momentumStatus().subtext }}
+    </p>
+    <div class="w-full h-2 rounded-full bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] overflow-hidden">
+      <div
+        class="h-full rounded-full transition-all duration-500"
+        [ngClass]="
+          completionRate() === 100
+            ? 'bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400'
+            : 'bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-500'
+        "
+        [style.width.%]="completionRate()"
+      ></div>
+    </div>
+  </div>
+
+  <!-- Bugünün Kazanımları (4'lü Mini KPI Şeridi) -->
+  <div class="grid grid-cols-2 gap-2 text-xs">
+    <div class="p-2.5 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)]">
+      <div class="text-[10px] text-[var(--color-text-muted)] font-medium">Tamamlanan</div>
+      <div class="text-sm font-black font-mono text-[var(--color-text-main)] mt-0.5">
+        {{ completedCount() }} / {{ totalCount() }}
+        <span class="text-[10px] font-semibold text-indigo-500">(%{{ completionRate() }})</span>
+      </div>
+    </div>
+
+    <div class="p-2.5 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)]">
+      <div class="text-[10px] text-[var(--color-text-muted)] font-medium">Kazanılan XP</div>
+      <div class="text-sm font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+        +{{ earnedXpToday() }} XP
+      </div>
+    </div>
+
+    <div class="p-2.5 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)]">
+      <div class="text-[10px] text-[var(--color-text-muted)] font-medium">Odak Süresi</div>
+      <div class="text-sm font-black font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">
+        {{ focusMinutesToday() }} dk
+      </div>
+    </div>
+
+    <div class="p-2.5 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)]">
+      <div class="text-[10px] text-[var(--color-text-muted)] font-medium">Oy & Rozet</div>
+      <div class="text-sm font-black font-mono text-amber-600 dark:text-amber-400 mt-0.5">
+        +{{ completedCount() }} 🎖️
+      </div>
+    </div>
+  </div>
+
+  <!-- Günün Öne Çıkan Kimliği -->
+  @if (topBoostedIdentity(); as top) {
+    <div
+      class="p-3 rounded-2xl bg-indigo-500/5 border border-indigo-500/20 flex items-center justify-between gap-2"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-lg shrink-0">{{ top.identity.icon }}</span>
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            Bugün En Çok Güçlenen Kimlik
+          </div>
+          <div class="text-xs font-bold text-[var(--color-text-main)] truncate">
+            {{ top.identity.name }}
+          </div>
+        </div>
+      </div>
+      <span
+        class="px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-mono font-bold text-[11px] shrink-0"
+      >
+        +{{ top.votesToday }} oy
+      </span>
+    </div>
+  }
+
+  <!-- Dün vs Bugün Otomatik Karşılaştırma -->
+  @if (yesterdayComparison(); as cmp) {
+    <div
+      class="px-3 py-2.5 rounded-2xl border text-[11px] font-medium flex items-center gap-2 leading-snug"
+      [ngClass]="cmp.toneClass"
+    >
+      <span class="text-sm shrink-0">{{ cmp.icon }}</span>
+      <span>{{ cmp.text }}</span>
+    </div>
+  }
+
+  <!-- Son 7 Günün Canlı Mini Aktivite Grafiği -->
+  @if (liveSevenDayBars().length > 0) {
+    <div class="pt-1 space-y-2">
+      <div class="flex items-center justify-between text-[10px] text-[var(--color-text-muted)]">
+        <span class="font-semibold uppercase tracking-wider">Son 7 Gün Ritmi</span>
+        <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+          {{ liveActiveDaysLast7() }}/7 gün aktif
+        </span>
+      </div>
+      <div class="grid grid-cols-7 gap-1.5 items-end h-14 px-1">
+        @for (bar of liveSevenDayBars(); track $index) {
+          <div
+            class="flex flex-col items-center gap-1 h-full justify-end"
+            [title]="bar.dayShort + ': ' + bar.completedCount + ' alışkanlık (+' + bar.earnedXp + ' XP)'"
+          >
+            <div class="w-full flex items-end justify-center h-9">
+              <div
+                class="w-full max-w-[18px] rounded-t-md transition-all duration-500"
+                [style.height.%]="bar.heightPercent"
+                [ngClass]="
+                  bar.isToday
+                    ? bar.completedCount > 0
+                      ? 'bg-gradient-to-t from-emerald-600 to-teal-400 ring-1 ring-emerald-400/50'
+                      : 'bg-indigo-500/25 border border-dashed border-indigo-400/60'
+                    : bar.completedCount > 0
+                      ? 'bg-indigo-500/70'
+                      : 'bg-[var(--color-border-subtle)]/70'
+                "
+              ></div>
+            </div>
+            <span
+              class="text-[9px] font-mono"
+              [class.font-black]="bar.isToday"
+              [class.text-emerald-600]="bar.isToday"
+              [class.dark:text-emerald-400]="bar.isToday"
+              [class.text-[var(--color-text-muted)]] ="!bar.isToday"
+            >
+              {{ bar.dayShort }}
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Akıllı Tek-Tık Kapanış Aksiyonları (Sıfır Yazma Sürtünmesi) -->
+  <div class="pt-2 border-t border-[var(--color-border-subtle)] space-y-2">
+    @if (lightestRemainingHabit(); as nextHabit) {
+      <div class="text-[11px] text-[var(--color-text-muted)] flex items-center justify-between gap-2">
+        <span class="truncate">
+          Sıradaki en hafif adım: <strong class="text-[var(--color-text-main)]">{{ nextHabit.title }}</strong>
+        </span>
+        <span class="font-mono text-[10px] shrink-0">{{ nextHabit.targetMinutes }} dk</span>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        <button
+          type="button"
+          (click)="startTwoMinuteForHabit.emit(nextHabit.id)"
+          class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs"
+        >
+          <span>⚡</span>
+          <span>2 Dk Kuralıyla Hemen Başla</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            (click)="moveRemainingToTomorrow.emit()"
+            class="py-2 px-2.5 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] hover:bg-[var(--color-bg-card)] text-[11px] font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-all cursor-pointer text-center"
+          >
+            📅 Kalanları Yarına Aktar
+          </button>
+          <button
+            type="button"
+            (click)="openScorecard()"
+            class="py-2 px-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 transition-all cursor-pointer text-center"
+          >
+            🏆 Gün Karnesi
+          </button>
+        </div>
+      </div>
+    } @else if (totalCount() > 0) {
+      <button
+        type="button"
+        (click)="openScorecard()"
+        class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+      >
+        <span>🏆</span>
+        <span>Günün Kazanım Karnesini Gör</span>
+      </button>
+    }
+  </div>
+</div>
+
+<!-- GÜN SONU KAZANIM KARNESİ MODAL'I -->
+@if (showScorecardModal()) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+    (click)="closeScorecard()"
+  >
+    <div
+      class="max-w-lg w-full rounded-3xl border border-emerald-500/30 bg-[var(--color-bg-card)] p-6 space-y-5 shadow-2xl text-[var(--color-text-main)] max-h-[90vh] overflow-y-auto"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Başlık -->
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl p-2 rounded-2xl bg-emerald-500/10">🏆</span>
+          <div>
+            <h3 class="text-base font-extrabold text-[var(--color-text-main)]">
+              Gün Sonu Kazanım Karnesi
+            </h3>
+            <span class="text-[11px] text-[var(--color-text-muted)]">{{ formattedDate() }}</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          (click)="closeScorecard()"
+          class="p-1.5 rounded-xl text-[var(--color-text-muted)] hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+          title="Kapat"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Özet Metrik Bandı -->
+      <div class="grid grid-cols-4 gap-2 text-center">
+        <div class="p-3 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)]">
+          <div class="text-lg font-black font-mono text-indigo-600 dark:text-indigo-400">
+            %{{ completionRate() }}
+          </div>
+          <div class="text-[10px] text-[var(--color-text-muted)]">Başarı</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)]">
+          <div class="text-lg font-black font-mono text-emerald-600 dark:text-emerald-400">
+            +{{ earnedXpToday() }}
+          </div>
+          <div class="text-[10px] text-[var(--color-text-muted)]">XP</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)]">
+          <div class="text-lg font-black font-mono text-purple-600 dark:text-purple-400">
+            {{ focusMinutesToday() }}dk
+          </div>
+          <div class="text-[10px] text-[var(--color-text-muted)]">Odak</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)]">
+          <div class="text-lg font-black font-mono text-amber-600 dark:text-amber-400">
+            {{ currentStreak() }}g
+          </div>
+          <div class="text-[10px] text-[var(--color-text-muted)]">Zincir</div>
+        </div>
+      </div>
+
+      <!-- Bugün Tamamlanan Alışkanlıklar -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-[var(--color-text-main)] flex items-center justify-between">
+          <span>✅ Bugün Tamamladıkların ({{ completedCount() }})</span>
+          @if (remainingHabits().length > 0) {
+            <span class="text-[11px] font-normal text-[var(--color-text-muted)]">
+              {{ remainingHabits().length }} kalan
+            </span>
+          }
+        </div>
+        @if (completedHabits().length > 0) {
+          <div class="space-y-1.5">
+            @for (habit of completedHabits(); track habit.id) {
+              <div
+                class="px-3 py-2 rounded-xl bg-emerald-500/5 border border-emerald-500/20 flex items-center justify-between gap-2 text-xs"
+              >
+                <span class="font-medium text-[var(--color-text-main)] truncate">{{ habit.title }}</span>
+                <span class="font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                  +{{ habit.rewardXp }} XP · {{ habit.targetMinutes }} dk
+                </span>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="p-3 rounded-xl bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-muted)] text-center">
+            Henüz tamamlanan alışkanlık yok — ilk 2 dakikalık adımını attığında kazanımların burada listelenecek.
+          </div>
+        }
+      </div>
+
+      <!-- Bugün Güçlenen Kimlikler -->
+      @if (boostedIdentitiesToday().length > 0) {
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-[var(--color-text-main)]">🧬 Bugün Oy Verdiğin Kimlikler</div>
+          <div class="flex flex-wrap gap-2">
+            @for (item of boostedIdentitiesToday(); track item.identity.id) {
+              <span
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs font-semibold text-indigo-700 dark:text-indigo-300"
+              >
+                <span>{{ item.identity.icon }}</span>
+                <span>{{ item.identity.name }}</span>
+                <strong class="font-mono">+{{ item.votesToday }}</strong>
+              </span>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Kapat -->
+      <button
+        type="button"
+        (click)="closeScorecard()"
+        class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition-all cursor-pointer"
+      >
+        Harika, Devam Et
+      </button>
+    </div>
+  </div>
+}

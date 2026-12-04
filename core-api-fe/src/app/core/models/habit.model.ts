@@ -90,6 +90,22 @@ export interface CategoryProgressResponse {
   maxTierReached: boolean;
 }
 
+export interface DailyActivityPoint {
+  date: string;
+  dayShort: string;
+  completedCount: number;
+  earnedXp: number;
+}
+
+export interface WeeklyMomentumResponse {
+  yesterdayCompletedCount: number;
+  yesterdayEarnedXp: number;
+  last7DaysCompletedCount: number;
+  last7DaysTotalXp: number;
+  activeDaysLast7: number;
+  dailyActivity: DailyActivityPoint[];
+}
+
 export interface DashboardSummaryResponse {
   currentStreak: number;
   totalHabits: number;
@@ -101,4 +117,5 @@ export interface DashboardSummaryResponse {
   habits: HabitResponse[];
   todayReflection?: KaizenReflectionResponse;
   categoryTiers?: CategoryProgressResponse[];
+  weeklyMomentum?: WeeklyMomentumResponse;
 }

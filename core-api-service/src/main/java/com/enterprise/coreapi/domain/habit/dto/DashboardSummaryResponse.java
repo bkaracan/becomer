@@ -12,5 +12,6 @@ public record DashboardSummaryResponse(
         List<IdentityResponse> identities,
         List<HabitResponse> habits,
         KaizenReflectionResponse todayReflection,
-        List<CategoryProgressResponse> categoryTiers
+        List<CategoryProgressResponse> categoryTiers,
+        WeeklyMomentumResponse weeklyMomentum
 ) {}

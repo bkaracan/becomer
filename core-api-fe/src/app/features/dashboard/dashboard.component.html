@@ -379,7 +379,7 @@
               </button>
             </div>
 
-            <!-- Adım 4: Kaizen PDCA - Günü Mühürle -->
+            <!-- Adım 4: Otomatik Gün Sonu Kazanım Özeti -->
             <div
               class="p-4 rounded-2xl border transition-all space-y-3 flex flex-col justify-between"
               [class.border-emerald-500/40]="masteryStep4Done()"
@@ -389,7 +389,7 @@
             >
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="text-lg">🔄 4. Adım</span>
+                  <span class="text-lg">📊 4. Adım</span>
                   <span
                     class="text-[10px] font-bold px-2 py-0.5 rounded-full"
                     [class.bg-emerald-500/20]="masteryStep4Done()"
@@ -397,21 +397,21 @@
                     [class.bg-slate-500/10]="!masteryStep4Done()"
                     [class.text-slate-500]="!masteryStep4Done()"
                   >
-                    {{ masteryStep4Done() ? '✓ Mühürlendi' : 'Mühürle' }}
+                    {{ masteryStep4Done() ? '✓ Kazanım Açıldı' : 'Özeti Gör' }}
                   </span>
                 </div>
                 <h4 class="text-xs font-bold text-[var(--color-text-main)]">
-                  Kaizen ile Günü Kapat
+                  Günün Kazanım Özetini Gör
                 </h4>
                 <p class="text-[11px] text-[var(--color-text-muted)] leading-relaxed">
-                  Günü kapatırken: "Bugün neyi %1 iyileştirdim?" ve "Hangi israfı (Muda) fark
-                  ettim?" diyerek günü mühürle.
+                  Alışkanlıklarını tamamladıkça gün sonu özetin, dünle karşılaştırman ve 7 günlük
+                  ritmin otomatik güncellenir.
                 </p>
               </div>
 
               <button
                 type="button"
-                (click)="scrollToPdca()"
+                (click)="scrollToDailySummary()"
                 class="w-full py-1.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer text-center"
                 [class.border-emerald-500/40]="masteryStep4Done()"
                 [class.bg-emerald-500/10]="masteryStep4Done()"
@@ -420,7 +420,7 @@
                 [class.bg-emerald-50]="!masteryStep4Done()"
                 [class.text-emerald-600]="!masteryStep4Done()"
               >
-                {{ masteryStep4Done() ? '✓ Mühür Kaydedildi' : 'Günü Mühürle 👉' }}
+                {{ masteryStep4Done() ? '✓ Özeti İncele 👉' : 'Günün Özetine Git 👉' }}
               </button>
             </div>
           </div>
@@ -443,8 +443,8 @@
                 Harika ilerliyorsun (%{{ completionRate() }} tamamlandı). Hedefin zinciri kırmamak!
                 Kalan alışkanlıkları tamamlayıp günün %1 gelişimini garantile.
               } @else {
-                Tebrikler! Günün tüm atomik alışkanlıklarını tamamladın. Şimdi sağ alandaki "Kaizen
-                PDCA Döngüsü" kutusuna bugünkü kazanımını yazarak günü mühürle.
+                Tebrikler! Günün tüm atomik alışkanlıklarını tamamladın. Sağdaki "Günün Özeti"
+                kartından bugünkü kazanım karneni ve 7 günlük ritmini inceleyebilirsin!
               }
             </span>
           </div>
@@ -2099,96 +2099,17 @@
           </div>
         </div>
 
-        <!-- Sağ Kolon: Kaizen PDCA Retrospektifi & Bilgelik Kartları -->
+        <!-- Sağ Kolon: Otomatik Gün Sonu Kazanım Özeti & Bilgelik Kartları -->
         <div class="space-y-6">
-          <!-- KAIZEN PDCA DÖNGÜSÜ KARTI (Planla - Uygula - Kontrol Et - Önlem Al) -->
-          <div
-            id="pdca-section"
-            class="p-6 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs space-y-4"
-          >
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-base">🔄</span>
-                <h3 class="text-base font-bold text-[var(--color-text-main)]">
-                  Kaizen PDCA Döngüsü
-                </h3>
-                <button
-                  type="button"
-                  (click)="toggleExplainer('pdca')"
-                  class="text-xs px-2 py-0.5 rounded-full border border-emerald-500/30 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 transition-colors cursor-pointer"
-                  title="Kaizen PDCA Döngüsü Nedir?"
-                >
-                  ⓘ Nedir?
-                </button>
-              </div>
-              <span
-                class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-              >
-                Sürekli İyileşme
-              </span>
-            </div>
-
-            @if (activeExplainer() === 'pdca') {
-              <div
-                class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs space-y-2 text-[var(--color-text-main)]"
-              >
-                <div
-                  class="font-bold text-emerald-600 dark:text-emerald-400 flex items-center justify-between"
-                >
-                  <span>🔄 Planla ➔ Uygula ➔ Kontrol Et ➔ Önlem Al</span>
-                  <button
-                    (click)="toggleExplainer('pdca')"
-                    class="text-[var(--color-text-muted)] hover:text-rose-500 cursor-pointer"
-                  >
-                    ✕ Kapat
-                  </button>
-                </div>
-                <p class="text-[11px] leading-relaxed">
-                  Kaizen, Japonca <em>"sürekli iyileştirme"</em> demektir. Gün sonunda retrospektif
-                  yaparak bugün kazandığınız %1'lik gelişmeyi mühürleyin. Fark ettiğiniz odak
-                  israflarını (Muda) kaydederek yarın tekrarlamamak üzere önlem alın.
-                </p>
-              </div>
-            }
-
-            <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">
-              Günün sonunda retrospektif yapın. İsrafları (Muda) eleyerek yarın için önlem alın.
-            </p>
-
-            <div class="space-y-3 text-xs">
-              <div class="space-y-1">
-                <label class="font-semibold text-[var(--color-text-main)]"
-                  >Bugün neyi %1 daha iyi yaptın?</label
-                >
-                <input
-                  type="text"
-                  [(ngModel)]="kaizenReflectionInput"
-                  placeholder="Örn: Sabah telefon bildirimlerini kapalı tuttum..."
-                  class="w-full px-3 py-2 text-xs rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] text-[var(--color-text-main)] focus:ring-2 focus:ring-emerald-500/50"
-                />
-              </div>
-
-              <div class="space-y-1">
-                <label class="font-semibold text-[var(--color-text-main)]"
-                  >Fark edilen Muda (Odak İsrafı):</label
-                >
-                <input
-                  type="text"
-                  [(ngModel)]="mudaInput"
-                  placeholder="Örn: Sosyal medyada amaçsız 25 dk harcandı..."
-                  class="w-full px-3 py-2 text-xs rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] text-[var(--color-text-main)] focus:ring-2 focus:ring-rose-500/50"
-                />
-              </div>
-
-              <button
-                type="button"
-                (click)="saveDailyReflection()"
-                class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-all cursor-pointer shadow-xs"
-              >
-                Günü Mühürle & Kaydet (+30 XP)
-              </button>
-            </div>
-          </div>
+          <app-daily-summary-card
+            [todayHabits]="todayHabits()"
+            [identities]="identities()"
+            [weeklyMomentum]="weeklyMomentum()"
+            [currentStreak]="currentStreak()"
+            [formattedDate]="formattedDate"
+            (startTwoMinuteForHabit)="startTwoMinuteForHabit($event)"
+            (moveRemainingToTomorrow)="moveRemainingTodayHabitsToTomorrow()"
+          />
 
           <!-- GÜNÜN KAİZEN & FELSEFE ALINTISI -->
           <div

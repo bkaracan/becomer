@@ -6,6 +6,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { UserService } from '@core/services/user.service';
 import { ToastService } from '@core/services/toast.service';
 import { HabitService } from '@core/services/habit.service';
+import { WeeklyMomentumResponse } from '@core/models';
 import {
   CATEGORY_INSPIRATIONS,
   CATEGORY_LABEL_MAP,
@@ -55,6 +56,7 @@ import {
 import { IdentitiesTabComponent } from './components/identities-tab/identities-tab.component';
 import { TiersTabComponent } from './components/tiers-tab/tiers-tab.component';
 import { DashboardModalsComponent } from './components/dashboard-modals/dashboard-modals.component';
+import { DailySummaryCardComponent } from './components/daily-summary-card/daily-summary-card.component';
 
 export type {
   HabitTimerStatus,
@@ -76,6 +78,7 @@ export type {
     IdentitiesTabComponent,
     TiersTabComponent,
     DashboardModalsComponent,
+    DailySummaryCardComponent,
   ],
   templateUrl: './dashboard.component.html',
 })
@@ -142,8 +145,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   editHabitMicroStep = '';
   editHabitTargetMinutes = 25;
 
-  kaizenReflectionInput = '';
-  mudaInput = '';
+  readonly weeklyMomentum = signal<WeeklyMomentumResponse | null>(null);
 
   todayDate = new Date();
   tomorrowDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
@@ -250,7 +252,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   readonly masteryStep1Done = computed(() => this.identities().length > 0);
   readonly masteryStep2Done = computed(() => this.habits().length > 0);
-  readonly masteryStep4Done = computed(() => !!this.kaizenReflectionInput.trim());
+  readonly masteryStep4Done = computed(() => this.completedHabitsCount() > 0);
   readonly masteryCompletedCount = computed(() => {
     let count = 0;
     if (this.masteryStep1Done()) count++;
@@ -574,9 +576,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
         })),
       );
     }
-    if (summary.todayReflection) {
-      this.kaizenReflectionInput = summary.todayReflection.whatImprovedOnePercent || '';
-      this.mudaInput = summary.todayReflection.mudaDetected || '';
+    if (summary.weeklyMomentum) {
+      this.weeklyMomentum.set(summary.weeklyMomentum);
     }
   }
 
@@ -1236,26 +1237,52 @@ export class DashboardComponent implements OnInit, OnDestroy {
       });
   }
 
-  saveDailyReflection(): void {
-    if (!this.kaizenReflectionInput.trim() && !this.mudaInput.trim()) {
-      this.toastService.warning('Lütfen en az bir değerlendirme cümlesi yazın.', 'Eksik Alan');
-      return;
-    }
+  startTwoMinuteForHabit(habitId: string): void {
+    const habit = this.habits().find((h) => h.id === habitId);
+    if (!habit) return;
+    this.habits.update((list) =>
+      list.map((h) => (h.id === habitId ? { ...h, twoMinuteModeActive: true } : h)),
+    );
+    this.activeScheduleTab.set('BUGUN');
+    this.masteryStep3Done.set(true);
+    this.scrollToHabits();
+    this.toastService.info(
+      `"${habit.title}" için 2 Dakika Kuralı açıldı. Sadece ilk mikro adımı atman yeterli!`,
+      'Sürtünme Sıfırlandı ⚡',
+    );
+  }
 
-    this.habitService
-      .saveReflection({
-        whatImprovedOnePercent: this.kaizenReflectionInput,
-        mudaDetected: this.mudaInput,
-        pdcaActionForTomorrow: 'Yarın aynı saatte daha odaklı başla',
-      })
-      .subscribe({
-        next: () => {
-          this.toastService.success(
-            'Günün Kaizen retrospektifi kaydedildi (+30 XP)!',
-            'Günün Mührü Basıldı 📜',
-          );
-        },
-      });
+  moveRemainingTodayHabitsToTomorrow(): void {
+    const remainingIds = this.todayHabits()
+      .filter((h) => !h.completed && h.timerStatus !== 'TAMAMLANDI')
+      .map((h) => h.id);
+
+    if (remainingIds.length === 0) return;
+
+    const remainingSet = new Set(remainingIds);
+    this.habits.update((list) =>
+      list.map((h) => {
+        if (!remainingSet.has(h.id)) return h;
+        if (h.timerIntervalId) clearInterval(h.timerIntervalId);
+        return {
+          ...h,
+          scheduledDay: 'YARIN' as ScheduledDay,
+          scheduledDate: this.tomorrowIso,
+          timerStatus: 'HAZIR' as HabitTimerStatus,
+          remainingSeconds: h.initialSeconds,
+          timerIntervalId: undefined,
+        };
+      }),
+    );
+
+    for (const id of remainingIds) {
+      this.saveStoredSchedule(id, 'YARIN');
+    }
+    this.updateTodayStreakCompletion();
+    this.toastService.success(
+      `Kalan ${remainingIds.length} alışkanlık yarının programına aktarıldı. Günü huzurla kapatabilirsin.`,
+      'Yarına Aktarıldı 📅',
+    );
   }
 
   nextQuote(): void {
@@ -1323,8 +1350,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }, 50);
   }
 
-  scrollToPdca(): void {
-    document.getElementById('pdca-section')?.scrollIntoView({ behavior: 'smooth' });
+  scrollToDailySummary(): void {
+    document.getElementById('daily-summary-section')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   triggerMasteryTwoMinuteQuickAction(): void {

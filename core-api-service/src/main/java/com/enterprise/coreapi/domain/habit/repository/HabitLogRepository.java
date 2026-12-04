@@ -14,6 +14,8 @@ public interface HabitLogRepository extends JpaRepository<HabitLog, Long> {
 
     List<HabitLog> findAllByUser_PublicIdAndLogDate(UUID userPublicId, LocalDate logDate);
 
+    List<HabitLog> findAllByUser_PublicIdAndLogDateBetween(UUID userPublicId, LocalDate startDate, LocalDate endDate);
+
     List<HabitLog> findAllByHabit_PublicId(UUID habitPublicId);
 
     Optional<HabitLog> findByHabit_PublicIdAndLogDate(UUID habitPublicId, LocalDate logDate);

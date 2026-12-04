@@ -225,6 +225,10 @@ class HabitServiceTest {
                 .thenReturn(List.of(spyLog));
         when(habitMapper.toResponse(spyCompleted)).thenReturn(completedDto);
         when(habitMapper.toResponse(spyPending)).thenReturn(pendingDto);
+        HabitLog yesterdayLog = new HabitLog(pendingHabit, user, LocalDate.now().minusDays(1), false, 20);
+        when(habitLogRepository.findAllByUser_PublicIdAndLogDateBetween(
+                eq(user.getPublicId()), any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(List.of(yesterdayLog, spyLog));
         when(kaizenReflectionRepository.findByUser_PublicIdAndReflectionDate(eq(user.getPublicId()), any(LocalDate.class)))
                 .thenReturn(Optional.empty());
         when(categoryTierProgressRepository.findAllByUser_PublicId(user.getPublicId())).thenReturn(List.of());
@@ -238,5 +242,12 @@ class HabitServiceTest {
         assertThat(summary.totalIdentityVotes()).isEqualTo(7);
         assertThat(summary.currentStreak()).isEqualTo(2);
         assertThat(summary.categoryTiers()).hasSize(HabitCategory.values().length);
+        assertThat(summary.weeklyMomentum()).isNotNull();
+        assertThat(summary.weeklyMomentum().yesterdayCompletedCount()).isEqualTo(1);
+        assertThat(summary.weeklyMomentum().yesterdayEarnedXp()).isEqualTo(20);
+        assertThat(summary.weeklyMomentum().last7DaysCompletedCount()).isEqualTo(2);
+        assertThat(summary.weeklyMomentum().last7DaysTotalXp()).isEqualTo(50);
+        assertThat(summary.weeklyMomentum().activeDaysLast7()).isEqualTo(2);
+        assertThat(summary.weeklyMomentum().dailyActivity()).hasSize(7);
     }
 }

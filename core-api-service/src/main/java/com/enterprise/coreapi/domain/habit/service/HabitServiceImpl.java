@@ -266,6 +266,7 @@ public class HabitServiceImpl implements HabitService {
                 .orElse(null);
 
         List<CategoryProgressResponse> categoryTiers = buildCategoryTiers(userPublicId);
+        WeeklyMomentumResponse weeklyMomentum = buildWeeklyMomentum(userPublicId);
 
         return new DashboardSummaryResponse(
                 maxStreak,
@@ -277,8 +278,65 @@ public class HabitServiceImpl implements HabitService {
                 identities,
                 habits,
                 reflectionResponse,
-                categoryTiers
+                categoryTiers,
+                weeklyMomentum
         );
+    }
+
+    private WeeklyMomentumResponse buildWeeklyMomentum(UUID userPublicId) {
+        LocalDate today = LocalDate.now();
+        LocalDate startDate = today.minusDays(6);
+        LocalDate yesterday = today.minusDays(1);
+
+        List<HabitLog> logs = habitLogRepository.findAllByUser_PublicIdAndLogDateBetween(userPublicId, startDate, today);
+        Map<LocalDate, List<HabitLog>> logsByDate = logs.stream()
+                .filter(HabitLog::isCompleted)
+                .collect(Collectors.groupingBy(HabitLog::getLogDate));
+
+        List<DailyActivityPoint> dailyActivity = new ArrayList<>(7);
+        int last7DaysCompleted = 0;
+        int last7DaysXp = 0;
+        int activeDays = 0;
+
+        for (int i = 0; i < 7; i++) {
+            LocalDate date = startDate.plusDays(i);
+            List<HabitLog> dayLogs = logsByDate.getOrDefault(date, List.of());
+            int count = dayLogs.size();
+            int xp = dayLogs.stream().mapToInt(HabitLog::getEarnedXp).sum();
+
+            last7DaysCompleted += count;
+            last7DaysXp += xp;
+            if (count > 0) {
+                activeDays++;
+            }
+
+            dailyActivity.add(new DailyActivityPoint(date, formatTurkishDayShort(date), count, xp));
+        }
+
+        List<HabitLog> yesterdayLogs = logsByDate.getOrDefault(yesterday, List.of());
+        int yesterdayCount = yesterdayLogs.size();
+        int yesterdayXp = yesterdayLogs.stream().mapToInt(HabitLog::getEarnedXp).sum();
+
+        return new WeeklyMomentumResponse(
+                yesterdayCount,
+                yesterdayXp,
+                last7DaysCompleted,
+                last7DaysXp,
+                activeDays,
+                dailyActivity
+        );
+    }
+
+    private String formatTurkishDayShort(LocalDate date) {
+        return switch (date.getDayOfWeek()) {
+            case MONDAY -> "Pzt";
+            case TUESDAY -> "Sal";
+            case WEDNESDAY -> "Çar";
+            case THURSDAY -> "Per";
+            case FRIDAY -> "Cum";
+            case SATURDAY -> "Cmt";
+            case SUNDAY -> "Paz";
+        };
     }
 
     private List<CategoryProgressResponse> buildCategoryTiers(UUID userPublicId) {
