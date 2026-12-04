@@ -14,6 +14,7 @@ import com.enterprise.coreapi.domain.user.repository.RoleRepository;
 import com.enterprise.coreapi.domain.user.repository.UserAuditLogRepository;
 import com.enterprise.coreapi.domain.user.repository.UserRepository;
 import com.enterprise.coreapi.domain.user.service.UserService;
+import com.enterprise.coreapi.security.sso.SsoProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -44,6 +45,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtEncoder jwtEncoder;
     private final ApplicationEventPublisher eventPublisher;
+    private final SsoProperties ssoProperties;
 
     @Override
     @Transactional
@@ -108,7 +110,7 @@ public class UserServiceImpl implements UserService {
 
         // JWT Token Üretimi
         Instant now = Instant.now();
-        long expiresInSeconds = 600; // 10 dakika
+        long expiresInSeconds = ssoProperties.getToken().getAccessTokenTimeToLive().toSeconds();
         Instant expiresAt = now.plus(expiresInSeconds, ChronoUnit.SECONDS);
 
         Set<String> roles = user.getRoles().stream()
@@ -116,7 +118,7 @@ public class UserServiceImpl implements UserService {
                 .collect(Collectors.toSet());
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("http://localhost:8080")
+                .issuer(ssoProperties.getNormalizedIssuerUrl())
                 .issuedAt(now)
                 .expiresAt(expiresAt)
                 .subject(user.getEmail())

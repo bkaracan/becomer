@@ -55,20 +55,24 @@ public class AuthorizationServerConfig {
      */
     @Bean
     public ApplicationRunner registeredClientsInitializer(RegisteredClientRepository clientRepository,
-                                                          PasswordEncoder passwordEncoder) {
+                                                          PasswordEncoder passwordEncoder,
+                                                          SsoProperties ssoProperties) {
         return args -> {
             // 1. Web Portal SPA / Frontend İstemcisi (Public Client + S256 PKCE)
             if (clientRepository.findByClientId("web-portal-client") == null) {
+                String frontendUrl = ssoProperties.getNormalizedFrontendUrl();
                 RegisteredClient webPortalClient = RegisteredClient.withId(UUID.randomUUID().toString())
                         .clientId("web-portal-client")
                         .clientName("Enterprise Web Portal (SPA)")
                         .clientAuthenticationMethod(ClientAuthenticationMethod.NONE) // Public Client
                         .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                         .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
+                        .redirectUri(frontendUrl + "/auth/callback")
                         .redirectUri("http://localhost:4200/auth/callback")
                         .redirectUri("http://127.0.0.1:4200/auth/callback")
                         .redirectUri("http://localhost:3000/oauth2/callback")
                         .redirectUri("http://127.0.0.1:3000/oauth2/callback")
+                        .postLogoutRedirectUri(frontendUrl + "/")
                         .postLogoutRedirectUri("http://localhost:4200/")
                         .postLogoutRedirectUri("http://localhost:3000/")
                         .scope(OidcScopes.OPENID)
@@ -81,8 +85,8 @@ public class AuthorizationServerConfig {
                                 .requireProofKey(true) // PKCE Zorunlu (S256)
                                 .build())
                         .tokenSettings(TokenSettings.builder()
-                                .accessTokenTimeToLive(Duration.ofMinutes(10))
-                                .refreshTokenTimeToLive(Duration.ofDays(30))
+                                .accessTokenTimeToLive(ssoProperties.getToken().getAccessTokenTimeToLive())
+                                .refreshTokenTimeToLive(ssoProperties.getToken().getRefreshTokenTimeToLive())
                                 .reuseRefreshTokens(false) // Single-use Refresh Token Rotation
                                 .build())
                         .build();

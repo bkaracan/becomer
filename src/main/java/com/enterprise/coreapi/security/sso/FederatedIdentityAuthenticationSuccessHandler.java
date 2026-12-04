@@ -1,8 +1,10 @@
 package com.enterprise.coreapi.security.sso;
 
+import com.enterprise.coreapi.domain.user.dto.AuthTokenResponse;
 import com.enterprise.coreapi.domain.user.entity.Role;
 import com.enterprise.coreapi.domain.user.entity.User;
 import com.enterprise.coreapi.domain.user.entity.UserAuditLog;
+import com.enterprise.coreapi.domain.user.mapper.UserMapper;
 import com.enterprise.coreapi.domain.user.repository.UserAuditLogRepository;
 import com.enterprise.coreapi.domain.user.repository.UserRepository;
 import jakarta.servlet.ServletException;
@@ -34,15 +36,24 @@ public class FederatedIdentityAuthenticationSuccessHandler extends SavedRequestA
 
     private final UserAuditLogRepository auditLogRepository;
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
     private final JwtEncoder jwtEncoder;
+    private final SsoProperties ssoProperties;
+    private final SocialAuthCodeService socialAuthCodeService;
     private final RequestCache requestCache = new HttpSessionRequestCache();
 
     public FederatedIdentityAuthenticationSuccessHandler(UserAuditLogRepository auditLogRepository,
                                                         UserRepository userRepository,
-                                                        JwtEncoder jwtEncoder) {
+                                                        UserMapper userMapper,
+                                                        JwtEncoder jwtEncoder,
+                                                        SsoProperties ssoProperties,
+                                                        SocialAuthCodeService socialAuthCodeService) {
         this.auditLogRepository = auditLogRepository;
         this.userRepository = userRepository;
+        this.userMapper = userMapper;
         this.jwtEncoder = jwtEncoder;
+        this.ssoProperties = ssoProperties;
+        this.socialAuthCodeService = socialAuthCodeService;
         setDefaultTargetUrl("/api/v1/users/me");
     }
 
@@ -102,10 +113,11 @@ public class FederatedIdentityAuthenticationSuccessHandler extends SavedRequestA
             return;
         }
 
-        // SPA'dan doğrudan başlatılan sosyal giriş: JWT üretip Angular callback URL'ine yönlendir
+        // SPA'dan doğrudan başlatılan sosyal giriş: JWT'yi URL'de taşımak yerine tek kullanımlık opak kod üretip yönlendir
+        String frontendUrl = ssoProperties.getNormalizedFrontendUrl();
         if (loggedInUser != null) {
             Instant now = Instant.now();
-            long expiresInSeconds = 600;
+            long expiresInSeconds = ssoProperties.getToken().getAccessTokenTimeToLive().toSeconds();
             Instant expiresAt = now.plus(expiresInSeconds, ChronoUnit.SECONDS);
 
             Set<String> roles = loggedInUser.getRoles().stream()
@@ -113,7 +125,7 @@ public class FederatedIdentityAuthenticationSuccessHandler extends SavedRequestA
                     .collect(Collectors.toSet());
 
             JwtClaimsSet claims = JwtClaimsSet.builder()
-                    .issuer("http://localhost:8080")
+                    .issuer(ssoProperties.getNormalizedIssuerUrl())
                     .issuedAt(now)
                     .expiresAt(expiresAt)
                     .subject(loggedInUser.getEmail())
@@ -124,15 +136,24 @@ public class FederatedIdentityAuthenticationSuccessHandler extends SavedRequestA
                     .build();
 
             String accessToken = jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
+            AuthTokenResponse tokenResponse = new AuthTokenResponse(
+                    accessToken,
+                    "Bearer",
+                    expiresInSeconds,
+                    UUID.randomUUID().toString(),
+                    userMapper.toResponse(loggedInUser)
+            );
+            String socialCode = socialAuthCodeService.issueCode(tokenResponse);
+
             clearAuthenticationAttributes(request);
-            getRedirectStrategy().sendRedirect(request, response, "http://localhost:4200/auth/callback?token=" + accessToken);
+            getRedirectStrategy().sendRedirect(request, response, frontendUrl + "/auth/callback?social_code=" + socialCode);
             return;
         }
 
         // Kullanıcı çözümlenememişse frontend login sayfasına hata parametresiyle yönlendir
         log.warn("Sosyal giriş sonrası kullanıcı profili çözümlenemedi, login sayfasına yönlendiriliyor.");
         clearAuthenticationAttributes(request);
-        getRedirectStrategy().sendRedirect(request, response, "http://localhost:4200/auth/login?error=social_auth_failed");
+        getRedirectStrategy().sendRedirect(request, response, frontendUrl + "/auth/login?error=social_auth_failed");
     }
 
     private String extractClientIp(HttpServletRequest request) {

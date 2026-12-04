@@ -115,6 +115,10 @@ logging:
 # SSO & Kimlik Federasyonu (Google & GitHub) Yapilandirmasi
 sso:
   issuer-url: ${SSO_ISSUER_URL:http://localhost:8080}
+  frontend-url: ${SSO_FRONTEND_URL:http://localhost:4200}
+  social-exchange-code-time-to-live: 60s
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200,http://localhost:3000,http://127.0.0.1:3000}
   keystore:
     location: classpath:keystore/auth-server.p12
     password: ${KEYSTORE_PASSWORD:enterprise_sso_secret_2026}

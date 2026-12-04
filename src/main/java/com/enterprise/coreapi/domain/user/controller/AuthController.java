@@ -4,8 +4,10 @@ import com.enterprise.coreapi.common.response.ApiResponse;
 import com.enterprise.coreapi.domain.user.dto.AuthTokenResponse;
 import com.enterprise.coreapi.domain.user.dto.LoginRequest;
 import com.enterprise.coreapi.domain.user.dto.RegisterUserRequest;
+import com.enterprise.coreapi.domain.user.dto.SocialCodeExchangeRequest;
 import com.enterprise.coreapi.domain.user.dto.UserProfileResponse;
 import com.enterprise.coreapi.domain.user.service.UserService;
+import com.enterprise.coreapi.security.sso.SocialAuthCodeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final UserService userService;
+    private final SocialAuthCodeService socialAuthCodeService;
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -37,5 +40,13 @@ public class AuthController {
         AuthTokenResponse response = userService.login(request);
         String traceId = MDC.get("traceId");
         return ApiResponse.success(response, "Oturum açma başarılı.", traceId);
+    }
+
+    @PostMapping("/social/exchange")
+    @Operation(summary = "Sosyal Giriş Kodu Takası", description = "OAuth2 sosyal giriş sonrası verilen tek kullanımlık kısa ömürlü kodu JWT Access Token ve kullanıcı profiliyle değiştirir.")
+    public ApiResponse<AuthTokenResponse> exchangeSocialCode(@Valid @RequestBody SocialCodeExchangeRequest request) {
+        AuthTokenResponse response = socialAuthCodeService.consumeCode(request.code());
+        String traceId = MDC.get("traceId");
+        return ApiResponse.success(response, "Sosyal oturum doğrulaması başarılı.", traceId);
     }
 }

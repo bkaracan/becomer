@@ -21,6 +21,7 @@ import com.enterprise.coreapi.domain.user.repository.RoleRepository;
 import com.enterprise.coreapi.domain.user.repository.UserAuditLogRepository;
 import com.enterprise.coreapi.domain.user.repository.UserRepository;
 import com.enterprise.coreapi.domain.user.service.impl.UserServiceImpl;
+import com.enterprise.coreapi.security.sso.SsoProperties;
 import java.time.Instant;
 import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -59,6 +61,9 @@ class UserServiceTest {
 
     @Mock
     private ApplicationEventPublisher eventPublisher;
+
+    @Spy
+    private SsoProperties ssoProperties = new SsoProperties();
 
     @InjectMocks
     private UserServiceImpl userService;

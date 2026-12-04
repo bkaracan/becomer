@@ -4,6 +4,7 @@ import com.enterprise.coreapi.common.security.CustomAccessDeniedHandler;
 import com.enterprise.coreapi.common.security.CustomAuthenticationEntryPoint;
 import com.enterprise.coreapi.domain.user.service.CustomOAuth2UserService;
 import com.enterprise.coreapi.security.sso.FederatedIdentityAuthenticationSuccessHandler;
+import com.enterprise.coreapi.security.sso.SsoProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -37,6 +38,7 @@ public class SecurityConfig {
     private final CustomOAuth2UserService customOAuth2UserService;
     private final com.enterprise.coreapi.domain.user.service.CustomOidcUserService customOidcUserService;
     private final FederatedIdentityAuthenticationSuccessHandler successHandler;
+    private final SsoProperties ssoProperties;
 
     /**
      * Zincir 1 (Highest Precedence):
@@ -105,7 +107,7 @@ public class SecurityConfig {
                         .successHandler(successHandler)
                         .failureHandler((req, res, ex) -> {
                             String errorMsg = ex != null ? ex.getMessage() : "oauth2_error";
-                            res.sendRedirect("http://localhost:4200/auth/login?error=" + java.net.URLEncoder.encode(errorMsg, java.nio.charset.StandardCharsets.UTF_8));
+                            res.sendRedirect(ssoProperties.getNormalizedFrontendUrl() + "/auth/login?error=" + java.net.URLEncoder.encode(errorMsg, java.nio.charset.StandardCharsets.UTF_8));
                         })
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -127,12 +129,7 @@ public class SecurityConfig {
     @Bean
     public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
         org.springframework.web.cors.CorsConfiguration configuration = new org.springframework.web.cors.CorsConfiguration();
-        configuration.setAllowedOrigins(java.util.List.of(
-                "http://localhost:4200",
-                "http://127.0.0.1:4200",
-                "http://localhost:3000",
-                "http://127.0.0.1:3000"
-        ));
+        configuration.setAllowedOrigins(ssoProperties.getCors().getAllowedOrigins());
         configuration.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(java.util.List.of("*"));
         configuration.setExposedHeaders(java.util.List.of("X-Trace-Id", "Authorization"));
@@ -158,7 +155,7 @@ public class SecurityConfig {
     @Bean
     public AuthorizationServerSettings authorizationServerSettings() {
         return AuthorizationServerSettings.builder()
-                .issuer("http://localhost:8080")
+                .issuer(ssoProperties.getNormalizedIssuerUrl())
                 .build();
     }
 }
