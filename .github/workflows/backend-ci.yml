@@ -1,21 +1,27 @@
-name: Enterprise Spring Boot CI & Quality Gate
+name: Backend CI (core-api-service)
 
 on:
   push:
-    branches: [ development, main ]
+    branches: [main, development]
+    paths:
+      - 'core-api-service/**'
+      - '.github/workflows/backend-ci.yml'
   pull_request:
-    branches: [ development, main ]
+    branches: [main, development]
+    paths:
+      - 'core-api-service/**'
+      - '.github/workflows/backend-ci.yml'
 
 permissions:
   contents: read
 
 jobs:
-  # =====================================================================
-  # Job 1: Build, Test & Container Verification (Quality Gate)
-  # =====================================================================
   build-and-verify:
     name: Build & Test (Java 21 + Testcontainers)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: core-api-service
 
     steps:
       - name: Checkout Source Code
@@ -27,12 +33,12 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: core-api-service/pom.xml
 
-      - name: Run Maven Build & Integration Tests (PostgreSQL Testcontainers)
+      - name: Run Maven Build & Integration Tests
         run: |
           chmod +x ./mvnw
           ./mvnw clean verify -B
 
       - name: Verify Multi-Stage Dockerfile Build
-        run: |
-          docker build -t core-api-service:ci-test .
+        run: docker build -t core-api-service:ci-test .

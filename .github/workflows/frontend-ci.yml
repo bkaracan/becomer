@@ -1,0 +1,48 @@
+name: Frontend CI (core-api-fe)
+
+on:
+  push:
+    branches: [main, development]
+    paths:
+      - 'core-api-fe/**'
+      - '.github/workflows/frontend-ci.yml'
+  pull_request:
+    branches: [main, development]
+    paths:
+      - 'core-api-fe/**'
+      - '.github/workflows/frontend-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Test, Build & Docker Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: core-api-fe
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: core-api-fe/package-lock.json
+
+      - name: Install Dependencies
+        run: npm ci --prefer-offline
+
+      - name: Run Unit Tests (Vitest)
+        run: npm run test -- --watch=false
+
+      - name: Run Production AOT Build
+        run: npm run build -- --configuration=production
+
+      - name: Validate Docker Build
+        run: docker build --build-arg BUILD_CONFIGURATION=docker -t core-api-fe:ci-test .

@@ -11,8 +11,8 @@ desktop.ini
 docker-compose.override.yml
 compose.override.yaml
 
-# IDEs
-.idea/
-.vscode/
+# Root IDE configs (subproject .gitignore files manage their own IDE rules)
+/.idea/
+/.vscode/
 *.swp
 *.swo
