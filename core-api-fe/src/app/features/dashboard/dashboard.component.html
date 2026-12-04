@@ -1,0 +1,2756 @@
+    <div class="space-y-8 max-w-7xl mx-auto pb-12">
+      <!-- 0. PROGRAMIM / AJANDAM ANA BAŞLIK VE SEKME YÖNETİMİ -->
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[var(--color-border-subtle)]"
+      >
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl">{{ activeProgramTab() === 'AGENDA' ? '🗓️' : '📅' }}</span>
+            <h1 class="text-xl md:text-2xl font-black tracking-tight text-[var(--color-text-main)]">
+              {{ activeProgramTab() === 'AGENDA' ? 'Ajandam' : 'Programım' }}
+            </h1>
+            <span
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20"
+            >
+              {{ activeProgramTab() === 'AGENDA' ? 'Masa Takvimi & Post-it Notları' : 'Atomik Kaizen Çerçevesi' }}
+            </span>
+          </div>
+          <p class="text-xs text-[var(--color-text-muted)] mt-0.5">
+            {{
+              activeProgramTab() === 'AGENDA'
+                ? 'Bulunduğunuz gün ve ayın kalan günlerini eş kareli masa takviminde görüntüleyin; alışkanlıklarınızı el yazısı post-it notlarıyla takip edin.'
+                : 'Günlük alışkanlık döngülerinizi yönetin, kimliğinizi inşa edin ve küme rozetlerinizi takip edin.'
+            }}
+          </p>
+        </div>
+
+        <!-- Sekmeler (Tabs) -->
+        <div
+          class="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] self-start sm:self-auto shadow-2xs"
+        >
+          <button
+            type="button"
+            (click)="setProgramTab('PROGRAM')"
+            [class]="
+              activeProgramTab() === 'PROGRAM'
+                ? 'bg-[var(--color-bg-card)] text-indigo-600 dark:text-indigo-400 shadow-xs font-bold border border-indigo-500/20'
+                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] font-medium'
+            "
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs transition-all cursor-pointer"
+          >
+            <span>📋</span>
+            <span>Günün Alışkanlıkları</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="setProgramTab('IDENTITIES')"
+            [class]="
+              activeProgramTab() === 'IDENTITIES'
+                ? 'bg-[var(--color-bg-card)] text-indigo-600 dark:text-indigo-400 shadow-xs font-bold border border-indigo-500/20'
+                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] font-medium'
+            "
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs transition-all cursor-pointer"
+          >
+            <span>🧬</span>
+            <span>Kimlik Matrisi</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="setProgramTab('TIERS')"
+            [class]="
+              activeProgramTab() === 'TIERS'
+                ? 'bg-[var(--color-bg-card)] text-indigo-600 dark:text-indigo-400 shadow-xs font-bold border border-indigo-500/20'
+                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] font-medium'
+            "
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs transition-all cursor-pointer"
+          >
+            <span>🏆</span>
+            <span>Kategori Rozetleri & Kümeler</span>
+            @if (totalBadgesEarnedAllCategories() > 0) {
+              <span
+                class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-bold"
+              >
+                {{ totalBadgesEarnedAllCategories() }}
+              </span>
+            }
+          </button>
+
+          <button
+            type="button"
+            (click)="setProgramTab('AGENDA')"
+            [class]="
+              activeProgramTab() === 'AGENDA'
+                ? 'bg-[var(--color-bg-card)] text-indigo-600 dark:text-indigo-400 shadow-xs font-bold border border-indigo-500/20'
+                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] font-medium'
+            "
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs transition-all cursor-pointer"
+          >
+            <span>🗓️</span>
+            <span>Ajandam</span>
+            @if (habits().length > 0) {
+              <span
+                class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500/15 text-amber-600 dark:text-amber-400 font-mono font-bold border border-amber-500/20"
+              >
+                {{ habits().length }}
+              </span>
+            }
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. GÜNÜN ALIŞKANLIKLARI / PROGRAM AKIŞI -->
+      @if (activeProgramTab() === 'PROGRAM') {
+        <!-- 1. HERO COMPOUND HORIZON & GÜNLÜK KAIZEN KARŞILAMA -->
+        <section
+        class="p-6 md:p-8 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs relative overflow-hidden"
+      >
+        <!-- Arka Plan Ambient Glow -->
+        <div
+          class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-gradient-to-br from-indigo-500/15 via-purple-500/10 to-transparent blur-3xl pointer-events-none"
+        ></div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+          <div class="space-y-2">
+            <div class="flex items-center gap-3 flex-wrap">
+              <span
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+              >
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Günün Kaizen Çevrimi Devrede
+              </span>
+              <span class="text-xs text-[var(--color-text-muted)] font-medium">
+                {{ formattedDate }}
+              </span>
+              <span
+                class="text-xs px-2 py-0.5 rounded-md font-mono bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+              >
+                (1.01)³⁶⁵ ≈ 37.78×
+              </span>
+            </div>
+
+            <h1
+              class="text-2xl md:text-3xl font-extrabold tracking-tight text-[var(--color-text-main)]"
+            >
+              Hoş Geldin, {{ userDisplayName() }} 👋
+            </h1>
+
+            <p class="text-sm text-[var(--color-text-muted)] max-w-2xl leading-relaxed">
+              "Devasa sıçramalar değil, atomik adımlar." Bugün küçük bir iyileşme yaparak
+              gelecekteki kimliğine
+              <strong class="text-indigo-600 dark:text-indigo-400">güçlü bir oy</strong> ver.
+            </p>
+          </div>
+
+          <!-- Haftalık 7 Günlük Zinciri Kırma Çetelesi -->
+          <div
+            class="bg-[var(--color-bg-subtle)] p-4 rounded-2xl border border-[var(--color-border-subtle)] space-y-2 shrink-0"
+          >
+            <div class="flex items-center justify-between gap-4 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">🔥</span>
+                <span class="font-extrabold text-[var(--color-text-main)]"
+                  >{{ currentStreak() }} Günlük Zincir</span
+                >
+              </div>
+              <span
+                class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded"
+              >
+                Zinciri Kırma!
+              </span>
+            </div>
+
+            <!-- 7 Günlük Çetele Göstergesi -->
+            <div class="flex items-center gap-1.5 pt-1">
+              @for (day of weekStreak(); track day.dayShort) {
+                <div
+                  class="flex flex-col items-center gap-1 px-2 py-1.5 rounded-xl border transition-all text-center relative"
+                  [class.ring-2]="day.isToday"
+                  [class.ring-indigo-500]="day.isToday"
+                  [class.border-emerald-500/50]="day.completed"
+                  [class.bg-emerald-500/15]="day.completed"
+                  [class.border-indigo-500]="day.isToday && !day.completed"
+                  [class.bg-indigo-500/10]="day.isToday && !day.completed"
+                  [class.border-[var(--color-border-subtle)]]="!day.completed && !day.isToday"
+                  [class.bg-[var(--color-bg-card)]]="!day.completed && !day.isToday"
+                >
+                  <span
+                    class="text-[10px] font-bold"
+                    [class.text-indigo-600]="day.isToday"
+                    [class.dark:text-indigo-400]="day.isToday"
+                    [class.text-[var(--color-text-muted)]]="!day.isToday"
+                  >
+                    {{ day.dayShort }}
+                  </span>
+                  <div
+                    class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold"
+                    [class.bg-emerald-500]="day.completed"
+                    [class.text-white]="day.completed"
+                    [class.bg-indigo-500/20]="day.isToday && !day.completed"
+                    [class.text-indigo-500]="day.isToday && !day.completed"
+                    [class.bg-[var(--color-bg-subtle)]]="!day.completed && !day.isToday"
+                    [class.text-[var(--color-text-muted)]]="!day.completed && !day.isToday"
+                  >
+                    {{ day.completed ? '✓' : day.isToday ? '•' : '○' }}
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 🎓 İNTERAKTİF UYUM VE UZMANLAŞMA MERKEZİ (ONBOARDING & MASTERY GUIDE) -->
+      <section
+        class="p-6 md:p-8 rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-500/10 via-[var(--color-bg-card)] to-purple-500/10 shadow-sm space-y-6"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span
+                class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30"
+              >
+                🎓 Ustalık Rehberi
+              </span>
+              <span class="text-xs text-[var(--color-text-muted)] font-medium">
+                4 Adımda Atomik Alışkanlıklar & Kaizen Metodolojisine Uyum Sağlayın
+              </span>
+            </div>
+            <h2 class="text-xl font-bold tracking-tight text-[var(--color-text-main)]">
+              Nasıl Başlamalıyım? Adım Adım Uyum Rehberiniz
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-xs font-bold font-mono text-indigo-600 dark:text-indigo-400">
+                {{ masteryCompletedCount() }} / 4 Görev Tamamlandı
+              </div>
+              <div class="text-[10px] text-[var(--color-text-muted)]">
+                %{{ (masteryCompletedCount() / 4) * 100 }} İlerleme
+              </div>
+            </div>
+            <button
+              type="button"
+              (click)="toggleMasteryGuide()"
+              class="p-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-muted)] transition-colors cursor-pointer"
+              [title]="isMasteryGuideCollapsed() ? 'Rehberi Genişlet' : 'Rehberi Küçült'"
+            >
+              {{ isMasteryGuideCollapsed() ? '▼ Genişlet' : '▲ Daralt' }}
+            </button>
+          </div>
+        </div>
+
+        @if (!isMasteryGuideCollapsed()) {
+          <!-- 4 İnteraktif Adım Kartı -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Adım 1: Kimliğini Keşfet -->
+            <div
+              class="p-4 rounded-2xl border transition-all space-y-3 flex flex-col justify-between"
+              [class.border-emerald-500/40]="masteryStep1Done()"
+              [class.bg-emerald-500/5]="masteryStep1Done()"
+              [class.border-[var(--color-border-subtle)]]="!masteryStep1Done()"
+              [class.bg-[var(--color-bg-card)]]="!masteryStep1Done()"
+            >
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-lg">🎯 1. Adım</span>
+                  <span
+                    class="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                    [class.bg-emerald-500/20]="masteryStep1Done()"
+                    [class.text-emerald-600]="masteryStep1Done()"
+                    [class.bg-slate-500/10]="!masteryStep1Done()"
+                    [class.text-slate-500]="!masteryStep1Done()"
+                  >
+                    {{ masteryStep1Done() ? '✓ Tamam' : 'Başla' }}
+                  </span>
+                </div>
+                <h4 class="text-xs font-bold text-[var(--color-text-main)]">Hedef Kimliğini Seç</h4>
+                <p class="text-[11px] text-[var(--color-text-muted)] leading-relaxed">
+                  "Ne yapmak istiyorsun?" yerine "Kime dönüşmek istiyorsun?" diye sor. Her eylem bu
+                  kimliğe verilen bir oydur.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                (click)="scrollToIdentities()"
+                class="w-full py-1.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer text-center"
+                [class.border-emerald-500/40]="masteryStep1Done()"
+                [class.bg-emerald-500/10]="masteryStep1Done()"
+                [class.text-emerald-600]="masteryStep1Done()"
+                [class.border-indigo-500/30]="!masteryStep1Done()"
+                [class.bg-indigo-50]="!masteryStep1Done()"
+                [class.text-indigo-600]="!masteryStep1Done()"
+              >
+                {{ masteryStep1Done() ? '✓ Kimlikler Aktif' : 'Kimlikleri İncele 👇' }}
+              </button>
+            </div>
+
+            <!-- Adım 2: 1. Yasa - İşaret & Demetleme -->
+            <div
+              class="p-4 rounded-2xl border transition-all space-y-3 flex flex-col justify-between"
+              [class.border-emerald-500/40]="masteryStep2Done()"
+              [class.bg-emerald-500/5]="masteryStep2Done()"
+              [class.border-[var(--color-border-subtle)]]="!masteryStep2Done()"
+              [class.bg-[var(--color-bg-card)]]="!masteryStep2Done()"
+            >
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-lg">📍 2. Adım</span>
+                  <span
+                    class="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                    [class.bg-emerald-500/20]="masteryStep2Done()"
+                    [class.text-emerald-600]="masteryStep2Done()"
+                    [class.bg-slate-500/10]="!masteryStep2Done()"
+                    [class.text-slate-500]="!masteryStep2Done()"
+                  >
+                    {{ masteryStep2Done() ? '✓ Tamam' : 'Keşfet' }}
+                  </span>
+                </div>
+                <h4 class="text-xs font-bold text-[var(--color-text-main)]">
+                  Görünür Kıl (İşaret & Mekan)
+                </h4>
+                <p class="text-[11px] text-[var(--color-text-muted)] leading-relaxed">
+                  Alışkanlığı günün bir ritüeline ve belirli bir mekana demetle:
+                  <em>"Kahvemi içtikten sonra çalışma masamda 15 dk kod yazacağım."</em>
+                </p>
+              </div>
+
+              <button
+                type="button"
+                (click)="scrollToHabits()"
+                class="w-full py-1.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer text-center"
+                [class.border-emerald-500/40]="masteryStep2Done()"
+                [class.bg-emerald-500/10]="masteryStep2Done()"
+                [class.text-emerald-600]="masteryStep2Done()"
+                [class.border-indigo-500/30]="!masteryStep2Done()"
+                [class.bg-indigo-50]="!masteryStep2Done()"
+                [class.text-indigo-600]="!masteryStep2Done()"
+              >
+                {{ masteryStep2Done() ? '✓ İşaretler Hazır' : 'Demetleri Gör 👇' }}
+              </button>
+            </div>
+
+            <!-- Adım 3: 3. Yasa - 2 Dakika Kuralı -->
+            <div
+              class="p-4 rounded-2xl border transition-all space-y-3 flex flex-col justify-between"
+              [class.border-emerald-500/40]="masteryStep3Done()"
+              [class.bg-emerald-500/5]="masteryStep3Done()"
+              [class.border-[var(--color-border-subtle)]]="!masteryStep3Done()"
+              [class.bg-[var(--color-bg-card)]]="!masteryStep3Done()"
+            >
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-lg">⚡ 3. Adım</span>
+                  <span
+                    class="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                    [class.bg-emerald-500/20]="masteryStep3Done()"
+                    [class.text-emerald-600]="masteryStep3Done()"
+                    [class.bg-purple-500/10]="!masteryStep3Done()"
+                    [class.text-purple-600]="!masteryStep3Done()"
+                  >
+                    {{ masteryStep3Done() ? '✓ Yapıldı' : 'Dene' }}
+                  </span>
+                </div>
+                <h4 class="text-xs font-bold text-[var(--color-text-main)]">
+                  2 Dakika Kuralını Dene
+                </h4>
+                <p class="text-[11px] text-[var(--color-text-muted)] leading-relaxed">
+                  Büyük hedefler ertelemeyi doğurur. Sürtünmeyi sıfırla ve sadece ilk 2 dakikalık
+                  mikro eylemi tamamla!
+                </p>
+              </div>
+
+              <button
+                type="button"
+                (click)="triggerMasteryTwoMinuteQuickAction()"
+                [disabled]="masteryStep3Done()"
+                class="w-full py-1.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer text-center disabled:opacity-50"
+                [class.border-emerald-500/40]="masteryStep3Done()"
+                [class.bg-emerald-500/10]="masteryStep3Done()"
+                [class.text-emerald-600]="masteryStep3Done()"
+                [class.border-purple-500/40]="!masteryStep3Done()"
+                [class.bg-purple-600]="!masteryStep3Done()"
+                [class.text-white]="!masteryStep3Done()"
+              >
+                {{ masteryStep3Done() ? '✓ Sürtünme Yenildi' : '⚡ 2 Dk Modunu Dene' }}
+              </button>
+            </div>
+
+            <!-- Adım 4: Kaizen PDCA - Günü Mühürle -->
+            <div
+              class="p-4 rounded-2xl border transition-all space-y-3 flex flex-col justify-between"
+              [class.border-emerald-500/40]="masteryStep4Done()"
+              [class.bg-emerald-500/5]="masteryStep4Done()"
+              [class.border-[var(--color-border-subtle)]]="!masteryStep4Done()"
+              [class.bg-[var(--color-bg-card)]]="!masteryStep4Done()"
+            >
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-lg">🔄 4. Adım</span>
+                  <span
+                    class="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                    [class.bg-emerald-500/20]="masteryStep4Done()"
+                    [class.text-emerald-600]="masteryStep4Done()"
+                    [class.bg-slate-500/10]="!masteryStep4Done()"
+                    [class.text-slate-500]="!masteryStep4Done()"
+                  >
+                    {{ masteryStep4Done() ? '✓ Mühürlendi' : 'Mühürle' }}
+                  </span>
+                </div>
+                <h4 class="text-xs font-bold text-[var(--color-text-main)]">
+                  Kaizen ile Günü Kapat
+                </h4>
+                <p class="text-[11px] text-[var(--color-text-muted)] leading-relaxed">
+                  Günü kapatırken: "Bugün neyi %1 iyileştirdim?" ve "Hangi israfı (Muda) fark
+                  ettim?" diyerek günü mühürle.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                (click)="scrollToPdca()"
+                class="w-full py-1.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer text-center"
+                [class.border-emerald-500/40]="masteryStep4Done()"
+                [class.bg-emerald-500/10]="masteryStep4Done()"
+                [class.text-emerald-600]="masteryStep4Done()"
+                [class.border-emerald-500/30]="!masteryStep4Done()"
+                [class.bg-emerald-50]="!masteryStep4Done()"
+                [class.text-emerald-600]="!masteryStep4Done()"
+              >
+                {{ masteryStep4Done() ? '✓ Mühür Kaydedildi' : 'Günü Mühürle 👉' }}
+              </button>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- 💡 DİNAMİK "ŞİMDİ NE YAPMALIYIM?" YÖNLENDİRME ŞERİDİ -->
+      <section
+        class="p-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+      >
+        <div class="flex items-center gap-3">
+          <span class="text-xl">💡</span>
+          <div>
+            <span class="font-bold text-[var(--color-text-main)]">Şimdi Ne Yapmalıyım? </span>
+            <span class="text-[var(--color-text-muted)]">
+              @if (completionRate() === 0) {
+                Günün henüz hiçbir alışkanlığını tamamlamadın. Aşağıdaki görevlerden birine tıkla
+                veya "2 Dakika Kuralı" butonunu kullanarak sürtünmesiz ilk adımını at!
+              } @else if (completionRate() < 100) {
+                Harika ilerliyorsun (%{{ completionRate() }} tamamlandı). Hedefin zinciri kırmamak!
+                Kalan alışkanlıkları tamamlayıp günün %1 gelişimini garantile.
+              } @else {
+                Tebrikler! Günün tüm atomik alışkanlıklarını tamamladın. Şimdi sağ alandaki "Kaizen
+                PDCA Döngüsü" kutusuna bugünkü kazanımını yazarak günü mühürle.
+              }
+            </span>
+          </div>
+        </div>
+
+        @if (completionRate() < 100) {
+          <button
+            type="button"
+            (click)="scrollToHabits()"
+            class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition-all cursor-pointer shrink-0 self-start sm:self-auto shadow-xs"
+          >
+            Görevlere Git 👇
+          </button>
+        }
+      </section>
+
+      <!-- 2. TEMEL METRİK VE İLERLEME KARTLARI -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Günlük Tamamlama Oranı -->
+        <div
+          class="p-5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs transition-all hover:border-indigo-500/30"
+        >
+          <div class="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+            <span class="font-medium">Günlük Tamamlama</span>
+            <span class="font-bold text-indigo-600 dark:text-indigo-400 font-mono"
+              >{{ completionRate() }}%</span
+            >
+          </div>
+          <div class="text-2xl font-bold mt-2 text-[var(--color-text-main)]">
+            {{ completedHabitsCount() }} / {{ totalHabitsCount() }}
+          </div>
+          <div class="w-full bg-[var(--color-bg-subtle)] h-2 rounded-full mt-3 overflow-hidden">
+            <div
+              class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500 rounded-full"
+              [style.width.%]="completionRate()"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Haftalık Kaizen Tutarlılığı -->
+        <div
+          class="p-5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs transition-all hover:border-emerald-500/30"
+        >
+          <div class="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+            <span class="font-medium">Kaizen Tutarlılığı</span>
+            <span class="text-emerald-500 font-semibold font-mono">Hedef: %90+</span>
+          </div>
+          <div class="text-2xl font-bold mt-2 text-[var(--color-text-main)]">
+            {{ completionRate() }}%
+          </div>
+          <div class="text-xs text-[var(--color-text-muted)] mt-2">
+            @if (totalHabitsCount() > 0) {
+              Bugün {{ completedHabitsCount() }}/{{ totalHabitsCount() }} görev yapıldı
+            } @else {
+              Henüz tanımlı görev yok
+            }
+          </div>
+        </div>
+
+        <!-- Kurtarılan Odak Süresi (Muda Önleme) -->
+        <div
+          class="p-5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs transition-all hover:border-purple-500/30"
+        >
+          <div class="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+            <span class="font-medium">Derin Çalışma (Focus)</span>
+            <span class="text-purple-500 font-semibold font-mono">Muda -0</span>
+          </div>
+          <div class="text-2xl font-bold mt-2 text-[var(--color-text-main)]">
+            {{ totalFocusMinutes() }} Dk
+          </div>
+          <div class="text-xs text-[var(--color-text-muted)] mt-2">
+            @if (totalFocusMinutes() > 0) {
+              Bugün kazanılan dikkat süresi
+            } @else {
+              Görev tamamlandıkça artar
+            }
+          </div>
+        </div>
+
+        <!-- Toplam Kaizen XP ve Kimlik Puanı -->
+        <div
+          class="p-5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs transition-all hover:border-amber-500/30"
+        >
+          <div class="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+            <span class="font-medium">Toplam Deneyim</span>
+            <span class="text-amber-500 font-semibold font-mono">Kaizen XP</span>
+          </div>
+          <div class="text-2xl font-bold mt-2 text-[var(--color-text-main)]">
+            +{{ totalEarnedPoints() }} XP
+          </div>
+          <div class="text-xs text-[var(--color-text-muted)] mt-2">
+            {{
+              totalEarnedPoints() >= 100
+                ? 'Kimlik Seviyesi: Lv. 2 (Çırak)'
+                : 'Kimlik Seviyesi: Lv. 1 (Başlangıç)'
+            }}
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. DÖRT DAVRANIŞ DEĞİŞİMİ YASASI İLE ALIŞKANLIK LİSTESİ -->
+      <section id="habits-section" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Sol 2 Kolon: Alışkanlıklar Listesi & 4 Yasa Kartları -->
+        <div class="lg:col-span-2 space-y-6">
+          <div
+            class="p-6 md:p-8 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs space-y-6"
+          >
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-lg font-bold text-[var(--color-text-main)]">
+                    Günün 4 Yasa Alışkanlıkları
+                  </h2>
+                  <button
+                    type="button"
+                    (click)="toggleExplainer('fourLaws')"
+                    class="text-xs px-2 py-0.5 rounded-full border border-indigo-500/30 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 transition-colors cursor-pointer"
+                    title="4 Yasa Metodolojisi Nedir?"
+                  >
+                    ⓘ 4 Yasa Nedir?
+                  </button>
+                </div>
+                <p class="text-xs text-[var(--color-text-muted)]">
+                  Görünür Kıl (İşaret) ➔ Çekici Kıl (İstek) ➔ Kolaylaştır (2 Dakika) ➔ Doyurucu Kıl
+                  (Ödül)
+                </p>
+              </div>
+
+              <!-- Hızlı Ekleme Butonu -->
+              <button
+                type="button"
+                (click)="toggleAddHabitForm()"
+                class="px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer self-start sm:self-auto shadow-xs"
+              >
+                <span>➕</span>
+                <span>{{ showAddHabitForm() ? 'Vazgeç' : 'Yeni Atomik Alışkanlık' }}</span>
+              </button>
+            </div>
+
+            @if (activeExplainer() === 'fourLaws') {
+              <div
+                class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-xs space-y-2 text-[var(--color-text-main)]"
+              >
+                <div
+                  class="font-bold text-indigo-600 dark:text-indigo-400 flex items-center justify-between"
+                >
+                  <span>💡 4 Davranış Değişimi Yasası Nasıl Çalışır?</span>
+                  <button
+                    (click)="toggleExplainer('fourLaws')"
+                    class="text-[var(--color-text-muted)] hover:text-rose-500 cursor-pointer"
+                  >
+                    ✕ Kapat
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px] leading-relaxed">
+                  <div
+                    class="p-2.5 rounded-xl bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)] space-y-1"
+                  >
+                    <div class="font-bold text-indigo-600 dark:text-indigo-400">
+                      1. Görünür Kıl (İşaret / Cue)
+                    </div>
+                    <p class="text-[var(--color-text-muted)]">
+                      Alışkanlığı günün mevcut bir rutinine demetleyin:
+                      <em>"Kahvemi içtikten sonra 15 dk kod yazacağım."</em>
+                    </p>
+                  </div>
+                  <div
+                    class="p-2.5 rounded-xl bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)] space-y-1"
+                  >
+                    <div class="font-bold text-amber-600 dark:text-amber-400">
+                      2. Çekici Kıl (İstek / Craving)
+                    </div>
+                    <p class="text-[var(--color-text-muted)]">
+                      Neden yaptığınızı ve olmak istediğiniz kimliği zihinde canlandırarak dopamin
+                      motivasyonunu tetikleyin.
+                    </p>
+                  </div>
+                  <div
+                    class="p-2.5 rounded-xl bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)] space-y-1"
+                  >
+                    <div class="font-bold text-purple-600 dark:text-purple-400">
+                      3. Kolaylaştır (2 Dakika Kuralı)
+                    </div>
+                    <p class="text-[var(--color-text-muted)]">
+                      Başlama sürtünmesini sıfırlayın. Devasa bir hedef yerine sadece ilk 2
+                      dakikalık mikro eyleme odaklanın.
+                    </p>
+                  </div>
+                  <div
+                    class="p-2.5 rounded-xl bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)] space-y-1"
+                  >
+                    <div class="font-bold text-emerald-600 dark:text-emerald-400">
+                      4. Doyurucu Kıl (Ödül / Reward)
+                    </div>
+                    <p class="text-[var(--color-text-muted)]">
+                      Tamamladığınızda anında XP ve kategori rozeti kazanın. Rozetler biriktikçe
+                      Bronz ➔ Gümüş ➔ Altın ➔ Platin ➔ Elmas kümelerine terfi edin!
+                    </p>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- 1. ATOMİK ALIŞKANLIKLAR FELSEFESİ BANNER: UZUN VADELİ PLANLARA YER YOK -->
+            <div
+              class="p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-amber-500/5 border border-indigo-500/20 text-xs space-y-1.5"
+            >
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 font-bold text-indigo-700 dark:text-indigo-300">
+                  <span class="text-base">⚡</span>
+                  <span>Atomik Alışkanlıklar Prensibi: Uzun Vadeli Planlara Yer Yok!</span>
+                </div>
+                <span
+                  class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20"
+                >
+                  Sistem > Hedefler
+                </span>
+              </div>
+              <p class="text-[11px] text-[var(--color-text-muted)] leading-relaxed">
+                James Clear'ın belirttiği gibi: <em>"Hedeflerinizin seviyesine yükselmezsiniz, sistemlerinizin seviyesine gerilersiniz."</em>
+                Aylar veya haftalar sonrasına yapılan soyut planlar ertelemeyi doğurur. Sistemimizde zihni dağıtmadan yalnızca <strong>Bugün</strong>'ün eylemine ve <strong>Yarın</strong>'ın hazırlığına odaklanabilirsiniz.
+              </p>
+            </div>
+
+            <!-- 2. GÜNLÜK PROGRAM SEKMELERİ: BUGÜN vs YARIN -->
+            <div
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-1.5 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)]"
+            >
+              <div class="grid grid-cols-2 gap-1.5 w-full sm:w-auto">
+                <!-- Bugün Sekmesi -->
+                <button
+                  type="button"
+                  (click)="switchScheduleTab('BUGUN')"
+                  class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2"
+                  [class.bg-[var(--color-bg-card)]]="activeScheduleTab() === 'BUGUN'"
+                  [class.text-indigo-600]="activeScheduleTab() === 'BUGUN'"
+                  [class.dark:text-indigo-400]="activeScheduleTab() === 'BUGUN'"
+                  [class.shadow-2xs]="activeScheduleTab() === 'BUGUN'"
+                  [class.border]="activeScheduleTab() === 'BUGUN'"
+                  [class.border-[var(--color-border-subtle)]]="activeScheduleTab() === 'BUGUN'"
+                  [class.text-[var(--color-text-muted)]]="activeScheduleTab() !== 'BUGUN'"
+                  [class.hover:text-[var(--color-text-main)]]="activeScheduleTab() !== 'BUGUN'"
+                >
+                  <span class="text-base">☀️</span>
+                  <span>Bugünün Programı</span>
+                  <span
+                    class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold"
+                    [class.bg-indigo-500/15]="activeScheduleTab() === 'BUGUN'"
+                    [class.text-indigo-600]="activeScheduleTab() === 'BUGUN'"
+                    [class.dark:text-indigo-400]="activeScheduleTab() === 'BUGUN'"
+                    [class.bg-[var(--color-bg-card)]]="activeScheduleTab() !== 'BUGUN'"
+                    [class.text-[var(--color-text-muted)]]="activeScheduleTab() !== 'BUGUN'"
+                  >
+                    {{ todayHabits().length }}
+                  </span>
+                </button>
+
+                <!-- Yarın Sekmesi -->
+                <button
+                  type="button"
+                  (click)="switchScheduleTab('YARIN')"
+                  class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2"
+                  [class.bg-[var(--color-bg-card)]]="activeScheduleTab() === 'YARIN'"
+                  [class.text-purple-600]="activeScheduleTab() === 'YARIN'"
+                  [class.dark:text-purple-400]="activeScheduleTab() === 'YARIN'"
+                  [class.shadow-2xs]="activeScheduleTab() === 'YARIN'"
+                  [class.border]="activeScheduleTab() === 'YARIN'"
+                  [class.border-[var(--color-border-subtle)]]="activeScheduleTab() === 'YARIN'"
+                  [class.text-[var(--color-text-muted)]]="activeScheduleTab() !== 'YARIN'"
+                  [class.hover:text-[var(--color-text-main)]]="activeScheduleTab() !== 'YARIN'"
+                >
+                  <span class="text-base">🌙</span>
+                  <span>Yarının Programı</span>
+                  <span
+                    class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold"
+                    [class.bg-purple-500/15]="activeScheduleTab() === 'YARIN'"
+                    [class.text-purple-600]="activeScheduleTab() === 'YARIN'"
+                    [class.dark:text-purple-400]="activeScheduleTab() === 'YARIN'"
+                    [class.bg-[var(--color-bg-card)]]="activeScheduleTab() !== 'YARIN'"
+                    [class.text-[var(--color-text-muted)]]="activeScheduleTab() !== 'YARIN'"
+                  >
+                    {{ tomorrowHabits().length }}
+                  </span>
+                </button>
+              </div>
+
+              <!-- Aktif Gün Rozeti & Bilgisi -->
+              <div class="px-3 py-1 flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
+                @if (activeScheduleTab() === 'BUGUN') {
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span class="font-medium"
+                    >Aktif Çevrim:
+                    <strong class="text-[var(--color-text-main)]">{{ todayDateFormatted }}</strong></span
+                  >
+                } @else {
+                  <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                  <span class="font-medium"
+                    >Ön Hazırlık:
+                    <strong class="text-[var(--color-text-main)]">{{ tomorrowDateFormatted }}</strong>
+                    (Akşamdan Tasarla)</span
+                  >
+                }
+              </div>
+            </div>
+
+            <!-- Yeni Alışkanlık Ekleme Formu -->
+            @if (showAddHabitForm() || (habits().length === 0 && activeScheduleTab() === 'BUGUN')) {
+              <div
+                class="p-6 rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-500/5 via-[var(--color-bg-card)] to-purple-500/5 shadow-xs space-y-5"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="space-y-1">
+                    <div
+                      class="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5"
+                    >
+                      <span>✨</span>
+                      <span>{{
+                        habits().length === 0
+                          ? 'İlk Atomik Alışkanlığını Tanımla'
+                          : 'Yeni Atomik Alışkanlık Tasarla'
+                      }}</span>
+                    </div>
+                    <h3 class="text-sm font-bold text-[var(--color-text-main)]">
+                      {{
+                        habits().length === 0
+                          ? 'Kendi ritüelini belirle ve 4 Davranış Değişimi Yasası ile gününü inşa et'
+                          : '4 Davranış Değişimi Yasası Standardında Yeni Görev'
+                      }}
+                    </h3>
+                  </div>
+                  @if (habits().length > 0 || showAddHabitForm()) {
+                    <button
+                      type="button"
+                      (click)="toggleAddHabitForm()"
+                      class="text-xs text-[var(--color-text-muted)] hover:text-rose-500 cursor-pointer p-1"
+                    >
+                      ✕ Kapat
+                    </button>
+                  }
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <!-- HEDEF PROGRAM GÜNÜ SEÇİMİ (Yalnızca Bugün veya Yarın) -->
+                  <div
+                    class="sm:col-span-2 space-y-2 p-3.5 rounded-2xl bg-[var(--color-bg-subtle)] border border-indigo-500/20"
+                  >
+                    <div class="flex items-center justify-between">
+                      <label
+                        class="text-xs font-semibold text-[var(--color-text-main)] flex items-center gap-1.5"
+                      >
+                        <span>📅</span>
+                        <span>Programlanacak Gün (Hedef Gün)</span>
+                        <span class="text-rose-500">*</span>
+                      </label>
+                      <span
+                        class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1"
+                      >
+                        <span>🔒</span>
+                        <span>Uzun Vadeli Planlara Kapalı</span>
+                      </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <!-- Bugün Butonu -->
+                      <button
+                        type="button"
+                        (click)="setScheduledDay('BUGUN')"
+                        class="p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center gap-2.5 text-left"
+                        [class.border-indigo-500]="newHabitScheduledDay() === 'BUGUN'"
+                        [class.bg-indigo-500/10]="newHabitScheduledDay() === 'BUGUN'"
+                        [class.text-indigo-600]="newHabitScheduledDay() === 'BUGUN'"
+                        [class.dark:text-indigo-400]="newHabitScheduledDay() === 'BUGUN'"
+                        [class.shadow-2xs]="newHabitScheduledDay() === 'BUGUN'"
+                        [class.border-[var(--color-border-subtle)]]="
+                          newHabitScheduledDay() !== 'BUGUN'
+                        "
+                        [class.bg-[var(--color-bg-card)]]="newHabitScheduledDay() !== 'BUGUN'"
+                        [class.text-[var(--color-text-muted)]]="newHabitScheduledDay() !== 'BUGUN'"
+                      >
+                        <span class="text-xl">☀️</span>
+                        <div>
+                          <div class="font-extrabold text-[var(--color-text-main)]">
+                            Bugün İçin Programla
+                          </div>
+                          <div class="text-[10px] font-normal opacity-80">
+                            {{ todayDateShort }} (Şimdi Eyleme Geç & Zinciri Başlat)
+                          </div>
+                        </div>
+                      </button>
+
+                      <!-- Yarın Butonu -->
+                      <button
+                        type="button"
+                        (click)="setScheduledDay('YARIN')"
+                        class="p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center gap-2.5 text-left"
+                        [class.border-purple-500]="newHabitScheduledDay() === 'YARIN'"
+                        [class.bg-purple-500/10]="newHabitScheduledDay() === 'YARIN'"
+                        [class.text-purple-600]="newHabitScheduledDay() === 'YARIN'"
+                        [class.dark:text-purple-400]="newHabitScheduledDay() === 'YARIN'"
+                        [class.shadow-2xs]="newHabitScheduledDay() === 'YARIN'"
+                        [class.border-[var(--color-border-subtle)]]="
+                          newHabitScheduledDay() !== 'YARIN'
+                        "
+                        [class.bg-[var(--color-bg-card)]]="newHabitScheduledDay() !== 'YARIN'"
+                        [class.text-[var(--color-text-muted)]]="newHabitScheduledDay() !== 'YARIN'"
+                      >
+                        <span class="text-xl">🌙</span>
+                        <div>
+                          <div class="font-extrabold text-[var(--color-text-main)]">
+                            Yarın İçin Programla
+                          </div>
+                          <div class="text-[10px] font-normal opacity-80">
+                            {{ tomorrowDateShort }} (Akşamdan Ortamı & İşareti Tasarla)
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+
+                    <div
+                      class="flex items-center gap-1.5 text-[10px] text-[var(--color-text-muted)] pt-0.5"
+                    >
+                      <span class="text-indigo-500 font-bold">ℹ️ Atomik Alışkanlıklar Kuralı:</span>
+                      <span>
+                        Beynimiz devasa hedefleri ve uzak tarihli planları soyut algılar ve erteler.
+                        Bu sebeple sistemimiz yalnızca <strong>Bugün</strong> ve
+                        <strong>Yarın</strong> için somut mikro planlar yapmanıza izin verir.
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Görev / Aktivite Türü (Kategori Seçimi) -->
+                  <div class="sm:col-span-2 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <label
+                        class="text-xs font-semibold text-[var(--color-text-main)] flex items-center gap-1.5"
+                      >
+                        <span>🏷️</span>
+                        <span>Aktivite Türü & Kategori</span>
+                        <span class="text-rose-500">*</span>
+                      </label>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      @for (cat of habitCategories; track cat.key) {
+                        <button
+                          type="button"
+                          (click)="selectCategory(cat.key)"
+                          class="p-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 text-left"
+                          [class.border-indigo-500]="newHabitCategory === cat.key"
+                          [class.bg-indigo-500/10]="newHabitCategory === cat.key"
+                          [class.text-indigo-600]="newHabitCategory === cat.key"
+                          [class.dark:text-indigo-400]="newHabitCategory === cat.key"
+                          [class.shadow-2xs]="newHabitCategory === cat.key"
+                          [class.border-[var(--color-border-subtle)]]="newHabitCategory !== cat.key"
+                          [class.bg-[var(--color-bg-card)]]="newHabitCategory !== cat.key"
+                          [class.text-[var(--color-text-muted)]]="newHabitCategory !== cat.key"
+                          [class.hover:border-indigo-500/40]="newHabitCategory !== cat.key"
+                        >
+                          <span class="text-base">{{ cat.icon }}</span>
+                          <span class="truncate">{{ cat.label }}</span>
+                        </button>
+                      }
+                    </div>
+
+                    <!-- Kategoriye Özel Hızlı İlham Önerileri -->
+                    @if (activeCategoryInspirations().length > 0) {
+                      <div
+                        class="p-2.5 rounded-xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] flex items-center gap-1.5 flex-wrap"
+                      >
+                        <span
+                          class="text-[10px] font-bold text-indigo-500 dark:text-indigo-400 flex items-center gap-1 shrink-0"
+                        >
+                          <span>💡</span>
+                          <span>Hızlı Fikirler:</span>
+                        </span>
+                        @for (insp of activeCategoryInspirations(); track insp.title) {
+                          <button
+                            type="button"
+                            (click)="applyInspiration(insp)"
+                            class="px-2.5 py-1 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:border-indigo-500/50 hover:text-indigo-600 dark:hover:text-indigo-400 text-[10px] font-medium text-[var(--color-text-muted)] transition-all cursor-pointer shadow-2xs"
+                            title="Tıklayarak forma aktar"
+                          >
+                            + {{ insp.title }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  <!-- 1. Adım: Ne Yapmak İstiyorsun? -->
+                  <div class="space-y-1.5">
+                    <label
+                      class="text-xs font-semibold text-[var(--color-text-main)] flex items-center gap-1"
+                    >
+                      <span>1️⃣</span>
+                      <span>Ne Yapmak İstiyorsun? (Alışkanlık Başlığı)</span>
+                      <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      [(ngModel)]="newHabitTitle"
+                      placeholder="Örn: 20 sayfa teknik kitap oku, 15 dk yürüyüş..."
+                      class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] focus:ring-2 focus:ring-indigo-500/50 shadow-2xs"
+                    />
+                  </div>
+
+                  <!-- Bağlı Hedef Kimlik -->
+                  <div class="space-y-1.5">
+                    <label
+                      class="text-xs font-semibold text-[var(--color-text-main)] flex items-center gap-1"
+                    >
+                      <span>🎯</span>
+                      <span>Hangi Kimliğine Oy Vereceksin?</span>
+                    </label>
+                    <select
+                      [(ngModel)]="newHabitIdentityId"
+                      class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] shadow-2xs"
+                    >
+                      @for (identity of identities(); track identity.id) {
+                        <option [value]="identity.id">
+                          {{ identity.icon }} {{ identity.name }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+
+                  <!-- 2. Adım: Ne Zaman? (İşaret / Tetikleyici & Dijital Saat) -->
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                      <label
+                        class="text-xs font-semibold text-[var(--color-text-main)] flex items-center gap-1.5"
+                      >
+                        <span>2️⃣</span>
+                        <span>Ne Zaman? (1. Yasa: Zaman İşareti)</span>
+                        <span class="text-rose-500">*</span>
+                      </label>
+                      @if (newHabitSpecificTime) {
+                        <div class="flex items-center gap-1.5">
+                          <span
+                            class="text-[10px] font-semibold px-2 py-0.5 rounded-full border transition-all"
+                            [ngClass]="getTimePeriodBadgeClass()"
+                          >
+                            {{ getTimePeriodLabel() }}
+                          </span>
+                          <span
+                            class="text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20"
+                          >
+                            🕒 {{ newHabitSpecificTime }}
+                          </span>
+                        </div>
+                      } @else {
+                        <span class="text-[10px] text-[var(--color-text-muted)] font-medium">
+                          ⏰ Saat & Rutin İşareti
+                        </span>
+                      }
+                    </div>
+
+                    <!-- Modern Dijital Saat & Demetleme Kartı -->
+                    <div
+                      class="p-4 rounded-2xl bg-gradient-to-br from-indigo-500/5 via-[var(--color-bg-subtle)] to-purple-500/5 border border-indigo-500/20 space-y-3.5 shadow-2xs"
+                    >
+                      <!-- Üst Kısım: Dijital Saat Göstergesi & Hızlı Butonlar -->
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <!-- Şık Dijital Kadran (Saat & Dakika) -->
+                        <div class="flex items-center gap-2.5">
+                          <!-- Saat Bloğu -->
+                          <div class="flex flex-col items-center">
+                            <button
+                              type="button"
+                              (click)="adjustHour(1)"
+                              class="w-12 h-6 rounded-t-lg bg-[var(--color-bg-card)] hover:bg-indigo-500 hover:text-white border border-b-0 border-[var(--color-border-subtle)] text-[10px] font-bold text-[var(--color-text-muted)] flex items-center justify-center cursor-pointer transition-all active:scale-95 shadow-2xs"
+                              title="Saati 1 Artır"
+                            >
+                              ▲
+                            </button>
+                            <input
+                              type="text"
+                              [value]="newHabitHour || '--'"
+                              (change)="onHourInputChange($event)"
+                              maxlength="2"
+                              class="w-12 h-11 text-center text-xl font-mono font-black border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] shadow-inner focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                              title="Saat (00 - 23)"
+                            />
+                            <button
+                              type="button"
+                              (click)="adjustHour(-1)"
+                              class="w-12 h-6 rounded-b-lg bg-[var(--color-bg-card)] hover:bg-indigo-500 hover:text-white border border-t-0 border-[var(--color-border-subtle)] text-[10px] font-bold text-[var(--color-text-muted)] flex items-center justify-center cursor-pointer transition-all active:scale-95 shadow-2xs"
+                              title="Saati 1 Azalt"
+                            >
+                              ▼
+                            </button>
+                            <span
+                              class="text-[9px] uppercase tracking-wider font-bold text-[var(--color-text-muted)] mt-1"
+                            >
+                              Saat
+                            </span>
+                          </div>
+
+                          <!-- Ayraç (Yanıp Sönen İki Nokta) -->
+                          <div class="text-xl font-black font-mono text-indigo-500 animate-pulse pb-4">
+                            :
+                          </div>
+
+                          <!-- Dakika Bloğu -->
+                          <div class="flex flex-col items-center">
+                            <button
+                              type="button"
+                              (click)="adjustMinute(5)"
+                              class="w-12 h-6 rounded-t-lg bg-[var(--color-bg-card)] hover:bg-indigo-500 hover:text-white border border-b-0 border-[var(--color-border-subtle)] text-[10px] font-bold text-[var(--color-text-muted)] flex items-center justify-center cursor-pointer transition-all active:scale-95 shadow-2xs"
+                              title="Dakikayı 5 Artır"
+                            >
+                              ▲
+                            </button>
+                            <input
+                              type="text"
+                              [value]="newHabitMinute || '00'"
+                              (change)="onMinuteInputChange($event)"
+                              maxlength="2"
+                              class="w-12 h-11 text-center text-xl font-mono font-black border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] shadow-inner focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                              title="Dakika (00 - 59)"
+                            />
+                            <button
+                              type="button"
+                              (click)="adjustMinute(-5)"
+                              class="w-12 h-6 rounded-b-lg bg-[var(--color-bg-card)] hover:bg-indigo-500 hover:text-white border border-t-0 border-[var(--color-border-subtle)] text-[10px] font-bold text-[var(--color-text-muted)] flex items-center justify-center cursor-pointer transition-all active:scale-95 shadow-2xs"
+                              title="Dakikayı 5 Azalt"
+                            >
+                              ▼
+                            </button>
+                            <span
+                              class="text-[9px] uppercase tracking-wider font-bold text-[var(--color-text-muted)] mt-1"
+                            >
+                              Dakika
+                            </span>
+                          </div>
+                        </div>
+
+                        <!-- Sağ: Hızlı Eylemler (Şu Anki Saat & Sıfırla & Sistem Seçici) -->
+                        <div class="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            (click)="setCurrentTime()"
+                            class="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1.5 active:scale-95"
+                            title="Şu anki gerçek saate ayarla"
+                          >
+                            <span>⏱️</span>
+                            <span>Şu Anki Saat</span>
+                          </button>
+
+                          <label
+                            class="px-2.5 py-1.5 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-subtle)] text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-all cursor-pointer shadow-2xs flex items-center gap-1"
+                            title="Sistem saat menüsünü aç"
+                          >
+                            <span>🕒</span>
+                            <span>Seçici</span>
+                            <input
+                              type="time"
+                              [ngModel]="newHabitSpecificTime"
+                              (ngModelChange)="onSpecificTimeChange($event)"
+                              class="sr-only"
+                            />
+                          </label>
+
+                          @if (newHabitSpecificTime || newHabitHour) {
+                            <button
+                              type="button"
+                              (click)="clearSpecificTime()"
+                              class="px-2.5 py-1.5 rounded-xl text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 text-xs font-medium cursor-pointer transition-colors"
+                              title="Seçilen saati kaldır"
+                            >
+                              ✕ Temizle
+                            </button>
+                          }
+                        </div>
+                      </div>
+
+                      <!-- Alışkanlık Demetleme / Durumsal Tetikleyici Metni -->
+                      <div class="space-y-1 pt-2 border-t border-[var(--color-border-subtle)]">
+                        <label
+                          class="text-[11px] font-semibold text-[var(--color-text-main)] flex items-center justify-between"
+                        >
+                          <span class="flex items-center gap-1">
+                            <span>🔗</span>
+                            <span>Alışkanlık Demetleme / Rutin Tetikleyici (Opsiyonel):</span>
+                          </span>
+                          <span class="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">
+                            Formüle Otomatik İşlenir
+                          </span>
+                        </label>
+                        <input
+                          type="text"
+                          [(ngModel)]="newHabitCue"
+                          placeholder="Örn: Sabah ilk kahvemi aldıktan sonra, toplantı bitiminde, akşam yemeğinden hemen önce..."
+                          class="w-full px-3.5 py-2 text-xs rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] shadow-2xs focus:ring-2 focus:ring-indigo-500/40"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 3. Adım: 2 Dakika Kuralı Mikro Adımı -->
+                  <div class="space-y-1.5">
+                    <label
+                      class="text-xs font-semibold text-[var(--color-text-main)] flex items-center gap-1"
+                    >
+                      <span>3️⃣</span>
+                      <span>İlk 2 Dakika Adımı (3. Yasa: Kolaylaştır)</span>
+                      <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      [(ngModel)]="newHabitMicroStep"
+                      placeholder="Örn: Kitabı masaya koy ve sadece 1 sayfa oku..."
+                      class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] shadow-2xs"
+                    />
+                  </div>
+
+                  <!-- Mekan / Çevre Tasarımı (1. Yasa) -->
+                  <div class="space-y-2 sm:col-span-2">
+                    <div class="flex items-center justify-between">
+                      <label
+                        class="text-xs font-semibold text-[var(--color-text-main)] flex items-center gap-1"
+                      >
+                        <span>📍</span>
+                        <span>Nerede? (1. Yasa: Mekan & Çevre Tasarımı)</span>
+                      </label>
+                      <span class="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium"
+                        >Hızlı Mekan Seçimi 👇</span
+                      >
+                    </div>
+
+                    <!-- Hızlı Mekan Seçim Butonları -->
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      @for (loc of suggestedLocations; track loc.label) {
+                        <button
+                          type="button"
+                          (click)="setLocation(loc.label)"
+                          class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all cursor-pointer flex items-center gap-1"
+                          [class.border-indigo-500]="newHabitLocation === loc.label"
+                          [class.bg-indigo-500/10]="newHabitLocation === loc.label"
+                          [class.text-indigo-600]="newHabitLocation === loc.label"
+                          [class.border-[var(--color-border-subtle)]]="
+                            newHabitLocation !== loc.label
+                          "
+                          [class.bg-[var(--color-bg-card)]]="newHabitLocation !== loc.label"
+                          [class.text-[var(--color-text-muted)]]="newHabitLocation !== loc.label"
+                        >
+                          <span>{{ loc.icon }}</span>
+                          <span>{{ loc.label }}</span>
+                        </button>
+                      }
+                    </div>
+
+                    <input
+                      type="text"
+                      [(ngModel)]="newHabitLocation"
+                      placeholder="Örn: Çalışma Masası / IDE, Sessiz Oda, Açık Park, Mutfak..."
+                      class="w-full px-3.5 py-2 text-xs rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] shadow-2xs"
+                    />
+                  </div>
+
+                  <!-- Hedef Süre / Pomodoro Belirleme (1. İster) -->
+                  <div class="space-y-2 sm:col-span-2">
+                    <div class="flex items-center justify-between">
+                      <label
+                        class="text-xs font-semibold text-[var(--color-text-main)] flex items-center gap-1.5"
+                      >
+                        <span>⏱️</span>
+                        <span>Ne Kadar Süre? (Pomodoro Odak Süresi)</span>
+                        <span class="text-rose-500">*</span>
+                      </label>
+                      <span class="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium"
+                        >Önerilen Süreler 👇</span
+                      >
+                    </div>
+
+                    <!-- Hızlı Süre Preset Butonları -->
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      @for (preset of durationPresets; track preset.minutes) {
+                        <button
+                          type="button"
+                          (click)="setTargetMinutes(preset.minutes)"
+                          class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
+                          [class.border-indigo-500]="newHabitTargetMinutes === preset.minutes"
+                          [class.bg-indigo-500/10]="newHabitTargetMinutes === preset.minutes"
+                          [class.text-indigo-600]="newHabitTargetMinutes === preset.minutes"
+                          [class.dark:text-indigo-400]="newHabitTargetMinutes === preset.minutes"
+                          [class.border-[var(--color-border-subtle)]]="
+                            newHabitTargetMinutes !== preset.minutes
+                          "
+                          [class.bg-[var(--color-bg-card)]]="
+                            newHabitTargetMinutes !== preset.minutes
+                          "
+                          [class.text-[var(--color-text-muted)]]="
+                            newHabitTargetMinutes !== preset.minutes
+                          "
+                        >
+                          <span>⏱️</span>
+                          <span>{{ preset.label }}</span>
+                        </button>
+                      }
+                    </div>
+
+                    <!-- Özel Süre Girişi -->
+                    <div class="flex items-center gap-2 pt-1">
+                      <span class="text-xs text-[var(--color-text-muted)] font-medium"
+                        >Veya Özel Süre Gir:</span
+                      >
+                      <input
+                        type="number"
+                        min="1"
+                        max="180"
+                        [(ngModel)]="newHabitTargetMinutes"
+                        class="w-20 px-3 py-1.5 text-xs rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] text-center font-bold shadow-2xs focus:ring-2 focus:ring-indigo-500/50"
+                      />
+                      <span class="text-xs text-[var(--color-text-muted)] font-medium">dakika</span>
+                    </div>
+                  </div>
+
+                  <!-- Canlı James Clear Uygulama Niyeti Formülü -->
+                  <div
+                    class="sm:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-[var(--color-bg-card)] to-purple-500/10 border border-indigo-500/30 text-xs text-[var(--color-text-muted)] flex items-start gap-3 shadow-xs"
+                  >
+                    <span class="text-xl shrink-0 mt-0.5">📜</span>
+                    <div class="leading-relaxed space-y-2 w-full">
+                      <div class="flex items-center justify-between">
+                        <strong
+                          class="text-indigo-600 dark:text-indigo-400 font-bold flex items-center gap-1.5"
+                        >
+                          <span>📌</span>
+                          <span>James Clear Uygulama Niyeti Formülü (Implementation Intentions):</span>
+                        </strong>
+                        <span
+                          class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-500/20"
+                        >
+                          1. Yasa: Görünür Kıl
+                        </span>
+                      </div>
+                      <div
+                        class="text-xs text-[var(--color-text-main)] leading-relaxed bg-[var(--color-bg-card)]/90 p-3 rounded-xl border border-[var(--color-border-subtle)] shadow-2xs"
+                      >
+                        "<strong class="text-indigo-600 dark:text-indigo-400 font-bold">{{
+                          newHabitScheduledDay() === 'BUGUN' ? 'Bugün' : 'Yarın'
+                        }}</strong
+                        >,
+                        <strong
+                          class="text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/25"
+                        >
+                          {{ getImplementationIntentTime() }}
+                        </strong>,
+                        <strong class="text-emerald-600 dark:text-emerald-400 font-bold">
+                          📍 {{ newHabitLocation.trim() || '[MEKAN]' }}
+                        </strong>
+                        konumunda
+                        <strong class="text-amber-600 dark:text-amber-400 font-bold">
+                          {{ newHabitTitle.trim() || '[ALIŞKANLIK BAŞLIĞI]' }}
+                        </strong>
+                        eylemini
+                        <strong class="text-purple-600 dark:text-purple-400 font-bold">
+                          ⏱️ {{ newHabitTargetMinutes }} dakika
+                        </strong>
+                        boyunca odaklanarak gerçekleştireceğim."
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="flex justify-end gap-2 pt-2 border-t border-[var(--color-border-subtle)]"
+                >
+                  <button
+                    type="button"
+                    (click)="addHabit()"
+                    [disabled]="!newHabitTitle.trim()"
+                    class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-xs flex items-center gap-2"
+                  >
+                    <span>✨</span>
+                    <span>{{
+                      newHabitScheduledDay() === 'BUGUN'
+                        ? 'Alışkanlığı Bugüne Kaydet (+20 XP)'
+                        : 'Alışkanlığı Yarına Planla (+20 XP)'
+                    }}</span>
+                  </button>
+                </div>
+              </div>
+            }
+
+            <!-- Alışkanlıklar Listesi (Seçili Günün Programı) -->
+            @if (displayedHabits().length > 0) {
+              <div class="space-y-4">
+                @for (habit of displayedHabits(); track habit.id) {
+                  <div
+                    class="group relative p-5 rounded-2xl border transition-all duration-500 space-y-4 shadow-xs overflow-hidden bg-[var(--color-bg-card)]"
+                    [ngClass]="getHabitCardStatusClass(habit)"
+                  >
+                    <!-- Durum Renk Geçişi Üst Çizgisi (Status Gradient Accent Bar) -->
+                    <div
+                      class="absolute top-0 left-0 right-0 h-1.5 transition-all duration-500"
+                      [ngClass]="getHabitCardTopBarClass(habit)"
+                    ></div>
+
+                    @if (editingHabitId() === habit.id) {
+                      <!-- Alışkanlık Kartı Düzenleme Modu -->
+                      <div class="space-y-4">
+                        <!-- Düzenleme Başlığı & Vazgeç -->
+                        <div class="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-3">
+                          <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm font-bold shadow-2xs">
+                              ✏️
+                            </div>
+                            <div>
+                              <h3 class="text-sm font-bold text-[var(--color-text-main)]">
+                                Alışkanlığı Düzenle
+                              </h3>
+                              <p class="text-[11px] text-[var(--color-text-muted)]">
+                                Parametreleri güncelleyip anında kaydedin
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            (click)="cancelEditHabit()"
+                            class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--color-border-subtle)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-subtle)] cursor-pointer transition-all"
+                          >
+                            ✕ Vazgeç
+                          </button>
+                        </div>
+
+                        <!-- 1. Alışkanlık Adı -->
+                        <div class="space-y-1.5">
+                          <label class="block text-xs font-semibold text-[var(--color-text-main)]">
+                            Alışkanlık Adı <span class="text-rose-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            [(ngModel)]="editHabitTitle"
+                            placeholder="Örn: 25 Dk Derin Odaklı Kodlama"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-all font-medium"
+                          />
+                        </div>
+
+                        <!-- 2. Kategori & Hedef Kimlik -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div class="space-y-1.5">
+                            <label class="block text-xs font-semibold text-[var(--color-text-main)]">
+                              Kategori
+                            </label>
+                            <select
+                              [(ngModel)]="editHabitCategory"
+                              class="w-full px-3 py-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            >
+                              @for (cat of habitCategories; track cat.key) {
+                                <option [value]="cat.key.toLowerCase()">{{ cat.icon }} {{ cat.label }}</option>
+                              }
+                            </select>
+                          </div>
+                          <div class="space-y-1.5">
+                            <label class="block text-xs font-semibold text-[var(--color-text-main)]">
+                              Hedef Kimlik
+                            </label>
+                            <select
+                              [(ngModel)]="editHabitIdentityId"
+                              class="w-full px-3 py-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            >
+                              @for (identity of identities(); track identity.id) {
+                                <option [value]="identity.id">{{ identity.icon }} {{ identity.name }}</option>
+                              }
+                            </select>
+                          </div>
+                        </div>
+
+                        <!-- 3. Saat & Zaman İşareti (James Clear Uygulama Niyeti Formülü) -->
+                        <div class="p-3.5 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)]/40 space-y-3">
+                          <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-[var(--color-text-main)] flex items-center gap-1.5">
+                              <span>⏰</span>
+                              <span>Saat & Zaman İşareti</span>
+                            </label>
+                            @if (editHabitSpecificTime) {
+                              <button
+                                type="button"
+                                (click)="clearEditSpecificTime()"
+                                class="text-[10px] text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 font-semibold cursor-pointer transition-colors"
+                              >
+                                ✕ Saati Temizle
+                              </button>
+                            }
+                          </div>
+
+                          <div class="flex flex-wrap items-center gap-4 bg-[var(--color-bg-card)] p-3 rounded-xl border border-[var(--color-border-subtle)]">
+                            <!-- Saat / Dakika Stepper -->
+                            <div class="flex items-center gap-2">
+                              <!-- Saat Bloğu -->
+                              <div class="flex flex-col items-center">
+                                <button
+                                  type="button"
+                                  (click)="adjustEditHour(1)"
+                                  class="w-10 h-5 rounded-t-lg bg-[var(--color-bg-subtle)] hover:bg-indigo-500 hover:text-white border border-b-0 border-[var(--color-border-subtle)] text-[9px] font-bold text-[var(--color-text-muted)] flex items-center justify-center cursor-pointer transition-all active:scale-95"
+                                  title="Saati 1 Artır"
+                                >
+                                  ▲
+                                </button>
+                                <input
+                                  type="text"
+                                  [value]="editHabitHour || '--'"
+                                  (change)="onEditHourInputChange($event)"
+                                  maxlength="2"
+                                  class="w-10 h-9 text-center text-lg font-mono font-bold border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] shadow-inner focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                                  title="Saat (00 - 23)"
+                                />
+                                <button
+                                  type="button"
+                                  (click)="adjustEditHour(-1)"
+                                  class="w-10 h-5 rounded-b-lg bg-[var(--color-bg-subtle)] hover:bg-indigo-500 hover:text-white border border-t-0 border-[var(--color-border-subtle)] text-[9px] font-bold text-[var(--color-text-muted)] flex items-center justify-center cursor-pointer transition-all active:scale-95"
+                                  title="Saati 1 Azalt"
+                                >
+                                  ▼
+                                </button>
+                                <span class="text-[8px] uppercase tracking-wider font-bold text-[var(--color-text-muted)] mt-0.5">Saat</span>
+                              </div>
+
+                              <div class="text-lg font-bold font-mono text-indigo-500 animate-pulse pb-3">:</div>
+
+                              <!-- Dakika Bloğu -->
+                              <div class="flex flex-col items-center">
+                                <button
+                                  type="button"
+                                  (click)="adjustEditMinute(5)"
+                                  class="w-10 h-5 rounded-t-lg bg-[var(--color-bg-subtle)] hover:bg-indigo-500 hover:text-white border border-b-0 border-[var(--color-border-subtle)] text-[9px] font-bold text-[var(--color-text-muted)] flex items-center justify-center cursor-pointer transition-all active:scale-95"
+                                  title="Dakikayı 5 Artır"
+                                >
+                                  ▲
+                                </button>
+                                <input
+                                  type="text"
+                                  [value]="editHabitMinute || '00'"
+                                  (change)="onEditMinuteInputChange($event)"
+                                  maxlength="2"
+                                  class="w-10 h-9 text-center text-lg font-mono font-bold border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] shadow-inner focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                                  title="Dakika (00 - 59)"
+                                />
+                                <button
+                                  type="button"
+                                  (click)="adjustEditMinute(-5)"
+                                  class="w-10 h-5 rounded-b-lg bg-[var(--color-bg-subtle)] hover:bg-indigo-500 hover:text-white border border-t-0 border-[var(--color-border-subtle)] text-[9px] font-bold text-[var(--color-text-muted)] flex items-center justify-center cursor-pointer transition-all active:scale-95"
+                                  title="Dakikayı 5 Azalt"
+                                >
+                                  ▼
+                                </button>
+                                <span class="text-[8px] uppercase tracking-wider font-bold text-[var(--color-text-muted)] mt-0.5">Dakika</span>
+                              </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                (click)="setEditCurrentTime()"
+                                class="px-2.5 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1"
+                              >
+                                <span>⏱️</span>
+                                <span>Şu Anki Saat</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          <div class="space-y-1">
+                            <label class="block text-[11px] font-medium text-[var(--color-text-muted)]">
+                              Zaman İşareti / Uygulama Niyeti Formülü
+                            </label>
+                            <input
+                              type="text"
+                              [(ngModel)]="editHabitCue"
+                              placeholder="Örn: Saat 09:00'da ilk kahveyi aldıktan hemen sonra"
+                              class="w-full px-3 py-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-all font-mono"
+                            />
+                          </div>
+                        </div>
+
+                        <!-- 4. Mekan / Nerede? -->
+                        <div class="space-y-1.5">
+                          <label class="block text-xs font-semibold text-[var(--color-text-main)]">
+                            📍 Nerede? (Mekan / Çevre)
+                          </label>
+                          <input
+                            type="text"
+                            [(ngModel)]="editHabitLocation"
+                            list="editHabitLocationOptions"
+                            placeholder="Örn: Çalışma Masası, Sessiz Oda..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-all"
+                          />
+                          <datalist id="editHabitLocationOptions">
+                            @for (loc of suggestedLocations; track loc.label) {
+                              <option [value]="loc.label">{{ loc.icon }} {{ loc.label }}</option>
+                            }
+                          </datalist>
+                        </div>
+
+                        <!-- 5. 2 Dakika Kuralı (Mikro Başlangıç Adımı) -->
+                        <div class="p-3 rounded-xl border border-purple-500/20 bg-purple-500/5 space-y-1.5">
+                          <label class="block text-xs font-bold text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
+                            <span>⚡</span>
+                            <span>3. Yasa: 2 Dakika Kuralı (Mikro Başlangıç Adımı)</span>
+                          </label>
+                          <input
+                            type="text"
+                            [(ngModel)]="editHabitMicroStep"
+                            placeholder="Örn: Masaya otur ve defteri aç (Direnci sıfıra indir)"
+                            class="w-full px-3 py-2 rounded-xl border border-purple-500/30 bg-[var(--color-bg-card)] text-[var(--color-text-main)] text-xs focus:outline-none focus:ring-2 focus:ring-purple-500/30 transition-all"
+                          />
+                        </div>
+
+                        <!-- 6. Hedef Odaklanma Süresi -->
+                        <div class="space-y-1.5">
+                          <label class="block text-xs font-semibold text-[var(--color-text-main)]">
+                            ⏱️ Hedef Odaklanma Süresi (Dakika)
+                          </label>
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            @for (mins of [2, 5, 15, 25, 45, 60]; track mins) {
+                              <button
+                                type="button"
+                                (click)="setEditTargetMinutes(mins)"
+                                class="px-2.5 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer"
+                                [class.bg-indigo-600]="editHabitTargetMinutes === mins"
+                                [class.text-white]="editHabitTargetMinutes === mins"
+                                [class.border-indigo-600]="editHabitTargetMinutes === mins"
+                                [class.border-[var(--color-border-subtle)]]="editHabitTargetMinutes !== mins"
+                                [class.bg-[var(--color-bg-card)]]="editHabitTargetMinutes !== mins"
+                                [class.text-[var(--color-text-muted)]]="editHabitTargetMinutes !== mins"
+                              >
+                                {{ mins }} dk
+                              </button>
+                            }
+                            <input
+                              type="number"
+                              min="1"
+                              max="240"
+                              [(ngModel)]="editHabitTargetMinutes"
+                              class="w-16 px-2 py-1 text-xs rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] text-center font-bold"
+                            />
+                            <span class="text-xs text-[var(--color-text-muted)] font-medium">dk</span>
+                          </div>
+                        </div>
+
+                        <!-- Alt Aksiyon Butonları -->
+                        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--color-border-subtle)]">
+                          <button
+                            type="button"
+                            (click)="cancelEditHabit()"
+                            class="px-4 py-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] text-xs font-semibold transition-all cursor-pointer"
+                          >
+                            Vazgeç
+                          </button>
+                          <button
+                            type="button"
+                            (click)="saveEditHabit(habit.id)"
+                            class="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md hover:shadow-indigo-500/25 transition-all cursor-pointer active:scale-95"
+                          >
+                            <span>💾</span>
+                            <span>Değişiklikleri Kaydet</span>
+                          </button>
+                        </div>
+                      </div>
+                    } @else {
+                      <!-- Üst Başlık & Checkbox & Statü Satırı -->
+                    <div class="flex items-start justify-between gap-4">
+                      <div class="flex items-start gap-3.5 flex-1 min-w-0">
+                        <!-- Tıklanabilir Checkbox -->
+                        <button
+                          type="button"
+                          (click)="toggleHabit(habit.id)"
+                          class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center transition-all shrink-0 cursor-pointer"
+                          [class.bg-cyan-500]="habit.completed"
+                          [class.border-cyan-500]="habit.completed"
+                          [class.text-white]="habit.completed"
+                          [class.border-[var(--color-border-subtle)]]="!habit.completed"
+                          [class.bg-[var(--color-bg-card)]]="!habit.completed"
+                          [attr.aria-label]="habit.title"
+                          [title]="
+                            habit.completed
+                              ? 'Tamamlanmayı Geri Al'
+                              : 'Alışkanlığı Tamamla & Rozeti Kazan'
+                          "
+                        >
+                          @if (habit.completed) {
+                            <span class="text-xs font-bold">✓</span>
+                          }
+                        </button>
+
+                        <!-- Başlık, Kategori, Statü ve Mekan -->
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <h3
+                              class="text-sm font-bold transition-all"
+                              [class.line-through]="habit.completed"
+                              [class.text-[var(--color-text-muted)]]="habit.completed"
+                              [class.text-[var(--color-text-main)]]="!habit.completed"
+                            >
+                              {{ habit.title }}
+                            </h3>
+
+                            <!-- Statü Rozeti (1- BAŞLAMAYA HAZIR / 2- DEVAM EDİYOR / 3- DURAKLATILDI / 4- TAMAMLANDI) -->
+                            <span
+                              class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border transition-all duration-300"
+                              [ngClass]="getHabitStatusBadgeClass(habit.completed ? 'TAMAMLANDI' : habit.timerStatus)"
+                            >
+                              @if (habit.completed || habit.timerStatus === 'TAMAMLANDI') {
+                                <span class="w-1.5 h-1.5 rounded-full bg-cyan-500 shadow-xs shadow-cyan-500/50"></span>
+                                <span>✓ TAMAMLANDI</span>
+                              } @else if (habit.timerStatus === 'DEVAM_EDIYOR') {
+                                <span class="relative flex h-2 w-2">
+                                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-xs shadow-emerald-500/50"></span>
+                                </span>
+                                <span>DEVAM EDİYOR</span>
+                              } @else if (habit.timerStatus === 'DURAKLATILDI') {
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shadow-xs shadow-amber-500/50"></span>
+                                <span>DURAKLATILDI</span>
+                              } @else {
+                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-xs shadow-blue-500/50"></span>
+                                <span>BAŞLAMAYA HAZIR</span>
+                              }
+                            </span>
+
+                            <!-- Gün Programı Rozeti (Bugün / Yarın) -->
+                            <span
+                              class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all"
+                              [class.bg-emerald-500/10]="habit.scheduledDay === 'BUGUN'"
+                              [class.text-emerald-600]="habit.scheduledDay === 'BUGUN'"
+                              [class.dark:text-emerald-400]="habit.scheduledDay === 'BUGUN'"
+                              [class.border-emerald-500/30]="habit.scheduledDay === 'BUGUN'"
+                              [class.bg-purple-500/10]="habit.scheduledDay === 'YARIN'"
+                              [class.text-purple-600]="habit.scheduledDay === 'YARIN'"
+                              [class.dark:text-purple-400]="habit.scheduledDay === 'YARIN'"
+                              [class.border-purple-500/30]="habit.scheduledDay === 'YARIN'"
+                            >
+                              <span>{{ habit.scheduledDay === 'BUGUN' ? '☀️ Bugün' : '🌙 Yarın' }}</span>
+                            </span>
+
+                            <!-- Kategori Rozeti -->
+                            <span
+                              class="text-[10px] font-semibold px-2 py-0.5 rounded-md uppercase tracking-wider"
+                              [ngClass]="getCategoryBadgeClass(habit.category)"
+                            >
+                              {{ habit.categoryLabel }}
+                            </span>
+
+                          </div>
+
+                          <!-- Alışkanlık Belirlenen Bilgileri: Zaman, Mekan & Kimlik Oyu -->
+                          <div class="mt-2.5 flex items-center gap-2 text-xs flex-wrap">
+                            <!-- Zaman -->
+                            <span
+                              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)] text-[11px] text-[var(--color-text-muted)] shadow-2xs"
+                              title="Belirlenen Zaman ve Rutin İşareti"
+                            >
+                              <span class="text-indigo-500">⏰</span>
+                              <span class="font-medium text-[var(--color-text-main)]">{{ habit.cue }}</span>
+                            </span>
+
+                            <!-- Mekan -->
+                            <span
+                              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)] text-[11px] text-[var(--color-text-muted)] shadow-2xs"
+                              title="Alışkanlığın Gerçekleşeceği Mekan"
+                            >
+                              <span class="text-emerald-500">📍</span>
+                              <span class="font-medium text-[var(--color-text-main)]">{{ habit.targetLocation }}</span>
+                            </span>
+
+                            <!-- Kimlik Oyu -->
+                            <span
+                              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/25 text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold shadow-2xs"
+                              title="Bu alışkanlığın oy kazandırdığı hedef kimlik"
+                            >
+                              <span>🎯</span>
+                              <span>+1 Oy: {{ getIdentityDisplayName(habit.identityId) }}</span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- XP Puanı, Gün Değiştirme, Sil Butonu & 2 Dakika Kuralı -->
+                      <div class="flex flex-col items-end gap-2 shrink-0">
+                        <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                          @if (habit.scheduledDay === 'BUGUN') {
+                            <button
+                              type="button"
+                              (click)="moveHabitToDay(habit.id, 'YARIN')"
+                              class="text-[10px] font-medium px-2 py-1 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:border-purple-500/40 hover:text-purple-600 dark:hover:text-purple-400 text-[var(--color-text-muted)] transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
+                              title="Bu alışkanlığı yarının programına aktar"
+                            >
+                              <span>🌙 Yarına Aktar</span>
+                            </button>
+                          } @else {
+                            <button
+                              type="button"
+                              (click)="moveHabitToDay(habit.id, 'BUGUN')"
+                              class="text-[10px] font-medium px-2 py-1 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:border-indigo-500/40 hover:text-indigo-600 dark:hover:text-indigo-400 text-[var(--color-text-muted)] transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
+                              title="Bu alışkanlığı hemen bugünün programına taşı"
+                            >
+                              <span>☀️ Bugüne Al</span>
+                            </button>
+                          }
+
+                          <span
+                            class="text-xs font-bold font-mono px-2 py-1 rounded-md bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)] text-indigo-600 dark:text-indigo-400"
+                          >
+                            +{{ habit.rewardXp }} XP
+                          </span>
+                          <button
+                            type="button"
+                            (click)="startEditHabit(habit, $event)"
+                            class="p-1 rounded-md text-[var(--color-text-muted)] hover:text-indigo-500 hover:bg-indigo-500/10 transition-colors cursor-pointer"
+                            title="Alışkanlığı Düzenle"
+                            aria-label="Alışkanlığı Düzenle"
+                          >
+                            <svg
+                              class="w-3.5 h-3.5 pointer-events-none"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                              />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            (click)="openDeleteConfirmModal(habit, $event)"
+                            class="p-1 rounded-md text-[var(--color-text-muted)] hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                            title="Alışkanlığı Sil"
+                            aria-label="Alışkanlığı Sil"
+                          >
+                            <svg
+                              class="w-3.5 h-3.5 pointer-events-none"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+
+                        @if (!habit.completed) {
+                          <button
+                            type="button"
+                            (click)="toggleTwoMinuteMode(habit.id)"
+                            class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all duration-200 cursor-pointer flex items-center gap-1 hover:scale-105 active:scale-95 shadow-2xs hover:shadow-xs"
+                            [class.border-purple-500]="habit.twoMinuteModeActive"
+                            [class.bg-purple-500/20]="habit.twoMinuteModeActive"
+                            [class.text-purple-600]="habit.twoMinuteModeActive"
+                            [class.dark:text-purple-300]="habit.twoMinuteModeActive"
+                            [class.hover:bg-purple-500/30]="habit.twoMinuteModeActive"
+                            [class.border-[var(--color-border-subtle)]]="!habit.twoMinuteModeActive"
+                            [class.bg-[var(--color-bg-card)]]="!habit.twoMinuteModeActive"
+                            [class.text-[var(--color-text-muted)]]="!habit.twoMinuteModeActive"
+                            [class.hover:border-purple-500/60]="!habit.twoMinuteModeActive"
+                            [class.hover:text-purple-600]="!habit.twoMinuteModeActive"
+                            [class.dark:hover:text-purple-400]="!habit.twoMinuteModeActive"
+                            [class.hover:bg-purple-500/10]="!habit.twoMinuteModeActive"
+                            title="Görevi 2 dakikalık mikro başlangıca indirge"
+                          >
+                            <span>⚡</span>
+                            <span>2 Dakika Kuralı</span>
+                          </button>
+                        }
+                      </div>
+                    </div>
+
+                    <!-- 2 Dakika Kuralı Açıldığında Görünen Mikro-Adım -->
+                    @if (habit.twoMinuteModeActive && !habit.completed) {
+                      <div
+                        class="p-3 rounded-xl border border-dashed transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                        [class.border-emerald-500/40]="habit.microStepDone"
+                        [class.bg-emerald-500/5]="habit.microStepDone"
+                        [class.border-purple-500/40]="!habit.microStepDone"
+                        [class.bg-purple-500/5]="!habit.microStepDone"
+                      >
+                        <div class="flex items-center gap-2">
+                          @if (habit.microStepDone) {
+                            <span
+                              class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold shrink-0"
+                              >✓</span
+                            >
+                          }
+                          <div>
+                            <strong
+                              [class.text-emerald-600]="habit.microStepDone"
+                              [class.dark:text-emerald-400]="habit.microStepDone"
+                              [class.text-purple-600]="!habit.microStepDone"
+                              [class.dark:text-purple-400]="!habit.microStepDone"
+                            >
+                              Sürtünmesiz Mikro Başlangıç:
+                            </strong>
+                            <span
+                              class="text-[var(--color-text-muted)] ml-1 transition-all"
+                              [class.line-through]="habit.microStepDone"
+                              [class.opacity-60]="habit.microStepDone"
+                            >
+                              {{ habit.twoMinuteMicroStep }}
+                            </span>
+                            @if (habit.microStepDone) {
+                              <span
+                                class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold ml-2 inline-flex items-center gap-1"
+                              >
+                                <span>✓ Tamamlandı</span>
+                              </span>
+                            }
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          (click)="completeViaMicroStep(habit.id)"
+                          class="px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer shrink-0 flex items-center gap-1"
+                          [class.bg-emerald-600]="habit.microStepDone"
+                          [class.hover:bg-emerald-700]="habit.microStepDone"
+                          [class.text-white]="habit.microStepDone"
+                          [class.bg-purple-600]="!habit.microStepDone"
+                          [class.hover:bg-purple-700]="!habit.microStepDone"
+                          [class.text-white]="!habit.microStepDone"
+                          [title]="
+                            habit.microStepDone
+                              ? 'Mikro adımı geri almak için tıklayın'
+                              : 'Mikro adımı tamamlandı olarak işaretleyin'
+                          "
+                        >
+                          @if (habit.microStepDone) {
+                            <span>✓ Mikro Adım Yapıldı</span>
+                          } @else {
+                            <span>Mikro Adımı Yaptım ✓</span>
+                          }
+                        </button>
+                      </div>
+                    }
+
+                    <!-- POMODORO SAYACI ENTEGRASYONU -->
+                    <div
+                      class="p-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)]/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
+                    >
+                      <!-- Sol: Sayaç Göstergesi ve İlerleme Çubuğu -->
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="p-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] flex items-center justify-center shrink-0"
+                        >
+                          <span class="text-xl">⏱️</span>
+                        </div>
+                        <div class="space-y-1">
+                          <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold text-[var(--color-text-muted)]"
+                              >Pomodoro:</span
+                            >
+                            <span
+                              class="text-base font-extrabold font-mono tracking-wider"
+                              [class.text-blue-600]="habit.timerStatus === 'HAZIR'"
+                              [class.dark:text-blue-400]="habit.timerStatus === 'HAZIR'"
+                              [class.text-emerald-600]="habit.timerStatus === 'DEVAM_EDIYOR'"
+                              [class.dark:text-emerald-400]="habit.timerStatus === 'DEVAM_EDIYOR'"
+                              [class.text-amber-600]="habit.timerStatus === 'DURAKLATILDI'"
+                              [class.dark:text-amber-400]="habit.timerStatus === 'DURAKLATILDI'"
+                              [class.text-cyan-600]="habit.timerStatus === 'TAMAMLANDI'"
+                              [class.dark:text-cyan-400]="habit.timerStatus === 'TAMAMLANDI'"
+                            >
+                              {{ formatTime(habit.remainingSeconds) }}
+                            </span>
+                            <span class="text-[10px] text-[var(--color-text-muted)]"
+                              >/ {{ habit.targetMinutes }} dk</span
+                            >
+                          </div>
+
+                          <!-- İlerleme Çubuğu -->
+                          <div
+                            class="w-36 sm:w-44 bg-[var(--color-bg-subtle)] h-1.5 rounded-full overflow-hidden border border-[var(--color-border-subtle)]"
+                          >
+                            <div
+                              class="h-full transition-all duration-300 rounded-full"
+                              [class.bg-blue-500]="habit.timerStatus === 'HAZIR'"
+                              [class.bg-emerald-500]="habit.timerStatus === 'DEVAM_EDIYOR'"
+                              [class.bg-amber-500]="habit.timerStatus === 'DURAKLATILDI'"
+                              [class.bg-cyan-500]="habit.timerStatus === 'TAMAMLANDI'"
+                              [style.width.%]="getTimerProgressPercent(habit)"
+                            ></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Sağ: Sayaç Kontrol Butonları & Hızlı Süre Ekleme -->
+                      <div class="flex items-center gap-1.5 flex-wrap self-end sm:self-auto">
+                        @if (habit.timerStatus === 'HAZIR') {
+                          <button
+                            type="button"
+                            (click)="startPomodoro(habit.id)"
+                            class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                            title="Pomodoro Sayacını Başlat"
+                          >
+                            <span>▶️</span>
+                            <span>Başlat</span>
+                          </button>
+                        } @else if (habit.timerStatus === 'DEVAM_EDIYOR') {
+                          <button
+                            type="button"
+                            (click)="pausePomodoro(habit.id)"
+                            class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                            title="Sayacı Duraklat"
+                          >
+                            <span>⏸️</span>
+                            <span>Duraklat</span>
+                          </button>
+                          <button
+                            type="button"
+                            (click)="resetPomodoro(habit.id)"
+                            class="px-2 py-1.5 rounded-xl border border-[var(--color-border-subtle)] hover:bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] text-xs font-medium transition-all cursor-pointer"
+                            title="Sayacı Sıfırla"
+                          >
+                            🔄
+                          </button>
+                        } @else if (habit.timerStatus === 'DURAKLATILDI') {
+                          <button
+                            type="button"
+                            (click)="startPomodoro(habit.id)"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                            title="Sayaca Devam Et"
+                          >
+                            <span>▶️</span>
+                            <span>Devam Et</span>
+                          </button>
+                          <button
+                            type="button"
+                            (click)="resetPomodoro(habit.id)"
+                            class="px-2 py-1.5 rounded-xl border border-[var(--color-border-subtle)] hover:bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] text-xs font-medium transition-all cursor-pointer"
+                            title="Sayacı Başa Al"
+                          >
+                            🔄
+                          </button>
+                          <button
+                            type="button"
+                            (click)="completeHabit(habit.id)"
+                            class="px-2.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                            title="Görevi Şimdi Tamamla ve Rozeti Al"
+                          >
+                            <span>✓</span>
+                            <span>Tamamla</span>
+                          </button>
+                        } @else if (habit.timerStatus === 'TAMAMLANDI') {
+                          <span
+                            class="text-xs font-bold text-cyan-600 dark:text-cyan-400 flex items-center gap-1"
+                          >
+                            <span>🎉</span>
+                            <span>Tamamlandı (+{{ habit.rewardXp }} XP)</span>
+                          </span>
+                          <button
+                            type="button"
+                            (click)="resetPomodoro(habit.id)"
+                            class="px-2 py-1 rounded-lg border border-[var(--color-border-subtle)] hover:bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] text-[10px] font-medium transition-all cursor-pointer"
+                            title="Sayacı Tekrar Başlatmak İçin Sıfırla"
+                          >
+                            🔄 Yeniden Başlat
+                          </button>
+                        }
+
+                        <!-- Hızlı Ek Süre Butonları (Tamamlanmamışsa) -->
+                        @if (habit.timerStatus !== 'TAMAMLANDI') {
+                          <div
+                            class="flex items-center gap-1 pl-1 border-l border-[var(--color-border-subtle)]"
+                          >
+                            <button
+                              type="button"
+                              (click)="addExtraTime(habit.id, 5)"
+                              class="px-2 py-1 rounded-lg border border-[var(--color-border-subtle)] hover:border-indigo-500/40 hover:text-indigo-600 dark:hover:text-indigo-400 text-[10px] font-bold text-[var(--color-text-muted)] transition-all cursor-pointer"
+                              title="+5 Dakika Ekle"
+                            >
+                              +5 Dk
+                            </button>
+                            <button
+                              type="button"
+                              (click)="addExtraTime(habit.id, 10)"
+                              class="px-2 py-1 rounded-lg border border-[var(--color-border-subtle)] hover:border-indigo-500/40 hover:text-indigo-600 dark:hover:text-indigo-400 text-[10px] font-bold text-[var(--color-text-muted)] transition-all cursor-pointer"
+                              title="+10 Dakika Ekle"
+                            >
+                              +10 Dk
+                            </button>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+              </div>
+            }
+
+            <!-- Boş Durum (Seçili Günün Programı Henüz Boşsa) -->
+            @if (displayedHabits().length === 0 && !showAddHabitForm()) {
+              <div
+                class="p-8 rounded-2xl border border-dashed border-[var(--color-border-subtle)] text-center space-y-3 bg-[var(--color-bg-subtle)]/50"
+              >
+                <div class="text-3xl">{{ activeScheduleTab() === 'BUGUN' ? '☀️' : '🌙' }}</div>
+                <div class="space-y-1">
+                  <h4 class="text-sm font-bold text-[var(--color-text-main)]">
+                    {{
+                      activeScheduleTab() === 'BUGUN'
+                        ? 'Bugün için henüz bir alışkanlık programlanmadı'
+                        : 'Yarın için henüz bir alışkanlık programlanmadı'
+                    }}
+                  </h4>
+                  <p class="text-xs text-[var(--color-text-muted)] max-w-md mx-auto leading-relaxed">
+                    @if (activeScheduleTab() === 'BUGUN') {
+                      Atomik Alışkanlıklar felsefesiyle hemen şimdi küçük bir 2 dakikalık adım atın ve bugünün zincirini başlatın.
+                    } @else {
+                      James Clear'ın dediği gibi: <em>"En iyi sabah rutini, bir önceki akşam yapılan hazırlıkla başlar."</em> Yarının ortamını ve ritüelini bugünden tasarlayın.
+                    }
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  (click)="openAddHabitForCurrentTab()"
+                  class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+                >
+                  <span>➕</span>
+                  <span>{{
+                    activeScheduleTab() === 'BUGUN'
+                      ? 'Bugün İçin Alışkanlık Ekle'
+                      : 'Yarın İçin Alışkanlık Planla'
+                  }}</span>
+                </button>
+              </div>
+            }
+
+            <!-- Günün Başarı Kutlaması (Bugün 100% Tamamlandığında) -->
+            @if (activeScheduleTab() === 'BUGUN' && completionRate() === 100 && totalHabitsCount() > 0) {
+              <div
+                class="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-indigo-500/10 border border-emerald-500/30 flex items-center gap-3 text-emerald-800 dark:text-emerald-200 text-xs"
+              >
+                <span class="text-2xl">🏆</span>
+                <div>
+                  <div class="font-bold text-sm">
+                    Tebrikler! Günün Tüm Atomik Alışkanlıkları Tamamlandı!
+                  </div>
+                  <div class="opacity-90">
+                    Bugünkü %1'lik Kaizen dönüşümünü başarıyla mühürledin ve zinciri korudun.
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Sağ Kolon: Kaizen PDCA Retrospektifi & Bilgelik Kartları -->
+        <div class="space-y-6">
+          <!-- KAIZEN PDCA DÖNGÜSÜ KARTI (Planla - Uygula - Kontrol Et - Önlem Al) -->
+          <div
+            id="pdca-section"
+            class="p-6 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs space-y-4"
+          >
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-base">🔄</span>
+                <h3 class="text-base font-bold text-[var(--color-text-main)]">
+                  Kaizen PDCA Döngüsü
+                </h3>
+                <button
+                  type="button"
+                  (click)="toggleExplainer('pdca')"
+                  class="text-xs px-2 py-0.5 rounded-full border border-emerald-500/30 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 transition-colors cursor-pointer"
+                  title="Kaizen PDCA Döngüsü Nedir?"
+                >
+                  ⓘ Nedir?
+                </button>
+              </div>
+              <span
+                class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              >
+                Sürekli İyileşme
+              </span>
+            </div>
+
+            @if (activeExplainer() === 'pdca') {
+              <div
+                class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs space-y-2 text-[var(--color-text-main)]"
+              >
+                <div
+                  class="font-bold text-emerald-600 dark:text-emerald-400 flex items-center justify-between"
+                >
+                  <span>🔄 Planla ➔ Uygula ➔ Kontrol Et ➔ Önlem Al</span>
+                  <button
+                    (click)="toggleExplainer('pdca')"
+                    class="text-[var(--color-text-muted)] hover:text-rose-500 cursor-pointer"
+                  >
+                    ✕ Kapat
+                  </button>
+                </div>
+                <p class="text-[11px] leading-relaxed">
+                  Kaizen, Japonca <em>"sürekli iyileştirme"</em> demektir. Gün sonunda retrospektif
+                  yaparak bugün kazandığınız %1'lik gelişmeyi mühürleyin. Fark ettiğiniz odak
+                  israflarını (Muda) kaydederek yarın tekrarlamamak üzere önlem alın.
+                </p>
+              </div>
+            }
+
+            <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">
+              Günün sonunda retrospektif yapın. İsrafları (Muda) eleyerek yarın için önlem alın.
+            </p>
+
+            <div class="space-y-3 text-xs">
+              <div class="space-y-1">
+                <label class="font-semibold text-[var(--color-text-main)]"
+                  >Bugün neyi %1 daha iyi yaptın?</label
+                >
+                <input
+                  type="text"
+                  [(ngModel)]="kaizenReflectionInput"
+                  placeholder="Örn: Sabah telefon bildirimlerini kapalı tuttum..."
+                  class="w-full px-3 py-2 text-xs rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] text-[var(--color-text-main)] focus:ring-2 focus:ring-emerald-500/50"
+                />
+              </div>
+
+              <div class="space-y-1">
+                <label class="font-semibold text-[var(--color-text-main)]"
+                  >Fark edilen Muda (Odak İsrafı):</label
+                >
+                <input
+                  type="text"
+                  [(ngModel)]="mudaInput"
+                  placeholder="Örn: Sosyal medyada amaçsız 25 dk harcandı..."
+                  class="w-full px-3 py-2 text-xs rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] text-[var(--color-text-main)] focus:ring-2 focus:ring-rose-500/50"
+                />
+              </div>
+
+              <button
+                type="button"
+                (click)="saveDailyReflection()"
+                class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-all cursor-pointer shadow-xs"
+              >
+                Günü Mühürle & Kaydet (+30 XP)
+              </button>
+            </div>
+          </div>
+
+          <!-- GÜNÜN KAİZEN & FELSEFE ALINTISI -->
+          <div
+            class="p-6 rounded-3xl border border-[var(--color-border-subtle)] bg-gradient-to-br from-indigo-500/5 via-[var(--color-bg-card)] to-purple-500/5 shadow-xs space-y-4"
+          >
+            <div class="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+              <span class="font-semibold uppercase tracking-wider text-[10px] text-indigo-500"
+                >Günün İlhamı</span
+              >
+              <button
+                type="button"
+                (click)="nextQuote()"
+                class="hover:text-[var(--color-text-main)] transition-colors cursor-pointer text-xs"
+                title="Yeni Alıntı"
+              >
+                🔄 Değiştir
+              </button>
+            </div>
+
+            <blockquote
+              class="text-sm font-medium italic text-[var(--color-text-main)] leading-relaxed"
+            >
+              "{{ activeQuote().text }}"
+            </blockquote>
+
+            <div
+              class="flex items-center justify-between pt-2 border-t border-[var(--color-border-subtle)] text-xs"
+            >
+              <span class="font-bold text-[var(--color-text-main)]">{{
+                activeQuote().author
+              }}</span>
+              <span class="text-[10px] text-[var(--color-text-muted)]">{{
+                activeQuote().source
+              }}</span>
+            </div>
+          </div>
+
+          <!-- HIZLI ERİŞİM KISAYOLLARI -->
+          <div
+            class="p-6 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xs space-y-3"
+          >
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+              Kısayollar
+            </h4>
+            <div class="grid grid-cols-2 gap-2">
+              <a
+                routerLink="/users/profile"
+                class="p-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] hover:bg-[var(--color-bg-card)] transition-colors text-xs font-medium text-center flex flex-col items-center gap-1.5 text-[var(--color-text-main)]"
+              >
+                <span class="text-base">⚙️</span>
+                <span>Profil & Güvenlik</span>
+              </a>
+              <a
+                routerLink="/home"
+                class="p-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] hover:bg-[var(--color-bg-card)] transition-colors text-xs font-medium text-center flex flex-col items-center gap-1.5 text-[var(--color-text-main)]"
+              >
+                <span class="text-base">📖</span>
+                <span>Felsefe Dokümanı</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+      }
+
+      <!-- 2. KİMLİK MATRİSİ SEKMESİ -->
+      @if (activeProgramTab() === 'IDENTITIES') {
+        <app-identities-tab
+          [identities]="identities()"
+          [totalIdentityVotes]="totalIdentityVotes()"
+          [selectedIdentityFilter]="selectedIdentityFilter()"
+          [activeExplainer]="activeExplainer()"
+          (backToProgram)="setProgramTab('PROGRAM')"
+          (explainerToggled)="toggleExplainer($event)"
+        />
+      }
+
+      <!-- 3. KATEGORİ ROZETLERİ & KÜME TERFİ SİSTEMİ SEKMESİ -->
+      @if (activeProgramTab() === 'TIERS') {
+        <app-tiers-tab
+          [categoryTiers]="categoryTiers()"
+          [totalBadgesEarned]="totalBadgesEarnedAllCategories()"
+          [activeExplainer]="activeExplainer()"
+          (backToProgram)="setProgramTab('PROGRAM')"
+          (explainerToggled)="toggleExplainer($event)"
+        />
+      }
+
+      <!-- 4. AJANDAM: EŞ KARELİ MASA TAKVİMİ & EL YAZISI POST-İT NOTLARI -->
+      @if (activeProgramTab() === 'AGENDA') {
+        <div class="space-y-6 animate-fade-in">
+          <!-- Üst Navigasyon ve Özet Çubuğu -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                (click)="setProgramTab('PROGRAM')"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-subtle)] text-xs font-semibold text-[var(--color-text-muted)] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+              >
+                <span>←</span>
+                <span>Günün Alışkanlıklarına Dön</span>
+              </button>
+
+              <div
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)] text-xs"
+              >
+                <span>🗓️</span>
+                <span class="font-bold text-[var(--color-text-main)]">{{
+                  currentMonthYearTitle()
+                }}</span>
+                <span class="text-[var(--color-text-muted)]">•</span>
+                <span class="text-indigo-600 dark:text-indigo-400 font-semibold">
+                  Bugün + Ayın Kalan {{ agendaRemainingDays().length - 1 }} Günü ({{
+                    agendaRemainingDays().length
+                  }}
+                  Eş Kare)
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <div
+                class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)] text-xs font-mono"
+              >
+                <span>📌</span>
+                <span class="text-[var(--color-text-muted)]">Post-it:</span>
+                <strong class="text-amber-600 dark:text-amber-400 font-black">{{
+                  habits().length
+                }}</strong>
+                <span class="text-[var(--color-text-muted)]">|</span>
+                <span class="text-emerald-600 dark:text-emerald-400 font-bold">
+                  ✓ {{ completedHabitsCount() }} Tamamlandı
+                </span>
+              </div>
+
+              <button
+                type="button"
+                (click)="openQuickHabitFromAgenda()"
+                class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all cursor-pointer flex items-center gap-1.5"
+              >
+                <span>➕</span>
+                <span>Yeni Alışkanlık (Post-it) Ekle</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ajandam Üzerinden Hızlı Alışkanlık (Post-it) Oluşturma Çekmecesi -->
+          @if (showAgendaQuickAdd()) {
+            <div
+              class="p-5 rounded-3xl border-2 border-amber-400/50 bg-[var(--color-bg-card)] shadow-lg space-y-4 animate-fade-in"
+            >
+              <div class="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xl">📌</span>
+                  <div>
+                    <h3 class="text-sm font-extrabold text-[var(--color-text-main)]">
+                      Bugünün Takvim Karesine Yeni Alışkanlık (Post-it) Tuttur
+                    </h3>
+                    <p class="text-[11px] text-[var(--color-text-muted)]">
+                      Oluşturduğunuz alışkanlık {{ todayDateFormatted }} karesine el yazısı post-it özeti olarak yapıştırılır.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  (click)="showAgendaQuickAdd.set(false)"
+                  class="px-2.5 py-1 rounded-lg text-xs text-[var(--color-text-muted)] hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                >
+                  ✕ Kapat
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div class="md:col-span-2 space-y-1">
+                  <label class="block text-[11px] font-bold text-[var(--color-text-muted)]">
+                    Alışkanlık Adı *
+                  </label>
+                  <input
+                    type="text"
+                    [(ngModel)]="newHabitTitle"
+                    placeholder="Örn: 30 Sayfa Kitap Okuma, 25 Dk Algoritma..."
+                    class="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-main)] focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div class="space-y-1">
+                  <label class="block text-[11px] font-bold text-[var(--color-text-muted)]">
+                    Kategori
+                  </label>
+                  <select
+                    [(ngModel)]="newHabitCategory"
+                    (change)="onCategorySelectChange(newHabitCategory)"
+                    class="w-full px-3 py-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-main)] focus:outline-none focus:border-indigo-500"
+                  >
+                    @for (cat of habitCategories; track cat.key) {
+                      <option [value]="cat.key">{{ cat.icon }} {{ cat.label }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="block text-[11px] font-bold text-[var(--color-text-muted)]">
+                    Hedef Süre (Dk)
+                  </label>
+                  <input
+                    type="number"
+                    [(ngModel)]="newHabitTargetMinutes"
+                    min="1"
+                    max="240"
+                    class="w-full px-3 py-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-main)] focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div class="space-y-1">
+                  <label class="block text-[11px] font-bold text-[var(--color-text-muted)]">
+                    1. Yasa: İşaret / Tetikleyici Zaman
+                  </label>
+                  <input
+                    type="text"
+                    [(ngModel)]="newHabitCue"
+                    placeholder="Örn: Sabah kahvesinden sonra"
+                    class="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-main)] focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div class="space-y-1">
+                  <label class="block text-[11px] font-bold text-[var(--color-text-muted)]">
+                    Uygulama Mekanı
+                  </label>
+                  <input
+                    type="text"
+                    [(ngModel)]="newHabitLocation"
+                    placeholder="Örn: Çalışma Masası"
+                    class="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-main)] focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div class="md:col-span-2 space-y-1">
+                  <label class="block text-[11px] font-bold text-[var(--color-text-muted)]">
+                    3. Yasa: 2 Dakika Kuralı Mikro Adımı
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="text"
+                      [(ngModel)]="newHabitMicroStep"
+                      placeholder="Örn: Kitabı aç ve ilk sayfayı oku"
+                      class="flex-1 px-3.5 py-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-main)] focus:outline-none focus:border-indigo-500"
+                    />
+                    <button
+                      type="button"
+                      (click)="addHabitFromAgenda()"
+                      [disabled]="!newHabitTitle.trim()"
+                      class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-extrabold text-xs transition-all cursor-pointer shrink-0 shadow-sm"
+                    >
+                      📌 Takvime Post-it Tuttur
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- FİZİKSEL MASA TAKVİMİ GÖVDESİ (DESK CALENDAR CONTAINER) -->
+          <div class="relative pt-4">
+            <!-- Masa Takvimi Üst Metalik Spiral Halkaları (Spiral Binding Rings) -->
+            <div
+              class="relative z-20 flex items-center justify-around px-6 sm:px-12 -mb-3 pointer-events-none"
+            >
+              @for (ring of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track ring) {
+                <div class="flex flex-col items-center">
+                  <div
+                    class="w-3 sm:w-3.5 h-7 rounded-full bg-gradient-to-b from-slate-300 via-slate-100 to-slate-400 dark:from-slate-500 dark:via-slate-300 dark:to-slate-600 border border-slate-400 dark:border-slate-700 shadow-md"
+                  ></div>
+                  <div
+                    class="w-2.5 h-2.5 -mt-1.5 rounded-full bg-slate-800 dark:bg-slate-950 border border-slate-500/40"
+                  ></div>
+                </div>
+              }
+            </div>
+
+            <!-- Masa Takvimi Ana Yaprağı -->
+            <section
+              class="rounded-3xl border-2 border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] shadow-xl overflow-hidden"
+            >
+              <!-- Masa Takvimi Üst Başlık Bandı -->
+              <div
+                class="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 text-white px-6 py-5 pt-7 border-b border-indigo-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              >
+                <div class="space-y-1">
+                  <div class="flex items-center gap-3 flex-wrap">
+                    <span
+                      class="px-3 py-1 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/30 font-mono text-xs font-extrabold uppercase tracking-wider"
+                    >
+                      MASA TAKVİMİ • {{ currentMonthYearTitle() }}
+                    </span>
+                    <span class="text-xs text-indigo-200 font-medium">
+                      📍 Bugün: <strong>{{ todayDateFormatted }}</strong>
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-300">
+                    Bugün ve içinde bulunduğumuz ayın kalan günleri eş karelere bölünmüştür. Oluşturduğunuz her alışkanlık, oluşturulduğu güne el yazısı post-it ile tutturulur.
+                  </p>
+                </div>
+
+                <!-- Post-it Durum Rehberi -->
+                <div class="flex items-center gap-3 flex-wrap text-xs">
+                  <div
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-300/15 border border-amber-300/30 text-amber-200"
+                  >
+                    <span>📌</span>
+                    <span class="font-handwriting text-base font-bold tracking-wide">
+                      El Yazısı Post-it: Aktif Özet
+                    </span>
+                  </div>
+                  <div
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-400/15 border border-emerald-400/30 text-emerald-200"
+                  >
+                    <span
+                      class="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-black flex items-center justify-center text-[10px]"
+                      >✓</span
+                    >
+                    <span
+                      class="font-handwriting text-base font-bold tracking-wide line-through decoration-emerald-300/80"
+                    >
+                      Üstü Çizili & Tikli: Tamamlandı
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- EŞ KARELİ MASA TAKVİMİ IZGARASI (EQUAL SQUARES GRID) -->
+              <div class="p-5 sm:p-6 bg-[var(--color-bg-subtle)]/60">
+                <div
+                  class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"
+                >
+                  @for (day of agendaRemainingDays(); track day.isoDate) {
+                    <!-- HER GÜN İÇİN EŞ KARE (aspect-square) TAKVİM HÜCRESİ -->
+                    <div
+                      class="aspect-square flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl border-2 transition-all relative overflow-hidden group"
+                      [ngClass]="
+                        day.isToday
+                          ? 'border-indigo-500 bg-[var(--color-bg-card)] ring-4 ring-indigo-500/15 shadow-lg'
+                          : day.isTomorrow
+                            ? 'border-purple-500/40 bg-[var(--color-bg-card)] shadow-sm hover:border-purple-500/70'
+                            : 'border-[var(--color-border-subtle)] bg-[var(--color-bg-card)]/90 hover:border-indigo-500/40 shadow-xs'
+                      "
+                    >
+                      <!-- Takvim Yaprağı Noktalı Zemin Dokusu -->
+                      <div
+                        class="absolute inset-0 opacity-[0.04] dark:opacity-[0.06] pointer-events-none"
+                        style="background-image: radial-gradient(circle, currentColor 1px, transparent 1px); background-size: 14px 14px;"
+                      ></div>
+
+                      <!-- 1. KARE ÜST BARI: GÜN NUMARASI, GÜN ADI VE ETİKET -->
+                      <div
+                        class="flex items-start justify-between gap-2 pb-2 border-b border-[var(--color-border-subtle)] relative z-10 shrink-0"
+                      >
+                        <div class="flex items-baseline gap-2">
+                          <span
+                            class="text-2xl sm:text-3xl font-black font-mono leading-none tracking-tighter"
+                            [class.text-indigo-600]="day.isToday"
+                            [class.dark:text-indigo-400]="day.isToday"
+                            [class.text-rose-500]="!day.isToday && day.isWeekend"
+                            [class.text-[var(--color-text-main)]]="!day.isToday && !day.isWeekend"
+                          >
+                            {{ day.dayNumber }}
+                          </span>
+                          <div class="flex flex-col">
+                            <span
+                              class="text-xs font-extrabold leading-tight text-[var(--color-text-main)]"
+                            >
+                              {{ day.dayName }}
+                            </span>
+                            <span class="text-[10px] font-medium text-[var(--color-text-muted)]">
+                              {{ day.monthLong }} {{ day.year }}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          @if (day.isToday) {
+                            <span
+                              class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-600 text-white shadow-xs"
+                            >
+                              Bugün
+                            </span>
+                          } @else if (day.isTomorrow) {
+                            <span
+                              class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30"
+                            >
+                              Yarın
+                            </span>
+                          }
+                          @if (day.habits.length > 0) {
+                            <span
+                              class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
+                              title="Bu güne tutturulmuş post-it sayısı"
+                            >
+                              📌 {{ day.habits.length }}
+                            </span>
+                          }
+                        </div>
+                      </div>
+
+                      <!-- 2. KARE ORTA ALANI: POST-İT NOTLARI PANOSU -->
+                      <div
+                        class="flex-1 overflow-y-auto py-2.5 px-1 space-y-2.5 relative z-10"
+                      >
+                        @if (day.habits.length > 0) {
+                          @for (habit of day.habits; track habit.id; let idx = $index) {
+                            <!-- FİZİKSEL POST-İT NOT KAĞIDI -->
+                            <div
+                              class="post-it-card p-3 rounded-lg border transition-all duration-200 cursor-pointer select-none"
+                              [ngClass]="getPostItStyle(habit, idx)"
+                              (click)="toggleHabit(habit.id)"
+                              [title]="
+                                habit.completed
+                                  ? 'Tamamlandı! Geri almak için tıklayın.'
+                                  : 'Alışkanlığı tamamlayıp kaydetmek için tıklayın.'
+                              "
+                            >
+                              <!-- Üst Raptiye / Tutturma İğnesi -->
+                              <div
+                                class="flex items-center justify-between gap-1 mb-1 pb-1 border-b border-slate-900/10"
+                              >
+                                <div class="flex items-center gap-1 text-[11px] font-bold text-slate-800/80">
+                                  <span>📌</span>
+                                  <span>{{ getCategoryIcon(habit.category) }} {{ habit.categoryLabel }}</span>
+                                </div>
+
+                                <!-- Yanındaki Tik Kutusu / İşareti -->
+                                <div class="flex items-center gap-1 shrink-0">
+                                  @if (habit.completed || habit.timerStatus === 'TAMAMLANDI') {
+                                    <span
+                                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold shadow-xs"
+                                    >
+                                      <span>✓</span>
+                                      <span>Tamamlandı</span>
+                                    </span>
+                                  } @else {
+                                    <span
+                                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-900/10 hover:bg-emerald-600 hover:text-white text-slate-800 text-[10px] font-semibold transition-colors"
+                                    >
+                                      <span>☐</span>
+                                      <span>Tamamla</span>
+                                    </span>
+                                  }
+                                </div>
+                              </div>
+
+                              <!-- EL YAZISI FORMATINDA ALIŞKANLIK ÖZET BİLGİSİ -->
+                              <div class="flex items-start justify-between gap-2">
+                                <div
+                                  class="font-handwriting space-y-1 flex-1 transition-all"
+                                  [class.post-it-strikethrough]="
+                                    habit.completed || habit.timerStatus === 'TAMAMLANDI'
+                                  "
+                                  [class.opacity-70]="
+                                    habit.completed || habit.timerStatus === 'TAMAMLANDI'
+                                  "
+                                >
+                                  <!-- Alışkanlık Başlığı (El Yazısı) -->
+                                  <div
+                                    class="text-lg sm:text-xl font-bold leading-tight text-slate-900 break-words"
+                                  >
+                                    {{ habit.title }}
+                                  </div>
+
+                                  <!-- Alışkanlık Özet Detayları (El Yazısı) -->
+                                  <div class="text-sm sm:text-[15px] leading-snug text-slate-800/90 space-y-0.5">
+                                    <div>
+                                      ⏱️ {{ habit.targetMinutes }} dk odak • ⚡ +{{ habit.rewardXp }} XP
+                                    </div>
+                                    <div>
+                                      📍 {{ habit.targetLocation }} • 🔔 {{ habit.cue }}
+                                    </div>
+                                    <div class="text-xs sm:text-sm text-slate-700/85 italic">
+                                      🌱 2 Dk: "{{ habit.twoMinuteMicroStep }}"
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <!-- Tamamlandığında Yanına Atılan Belirgin El Çizimi Tik İşareti -->
+                                @if (habit.completed || habit.timerStatus === 'TAMAMLANDI') {
+                                  <div
+                                    class="w-7 h-7 rounded-full bg-emerald-600/20 border-2 border-emerald-700 text-emerald-800 flex items-center justify-center text-base font-black shrink-0 mt-1 shadow-2xs"
+                                    title="Alışkanlık tamamlandı ve kaydedildi"
+                                  >
+                                    ✓
+                                  </div>
+                                }
+                              </div>
+                            </div>
+                          }
+                        } @else {
+                          <!-- Boş Takvim Yaprağı Görünümü -->
+                          <div
+                            class="h-full flex flex-col items-center justify-center text-center p-2 opacity-60 group-hover:opacity-90 transition-opacity"
+                          >
+                            @if (day.isToday) {
+                              <span class="text-2xl mb-1">📝</span>
+                              <p class="font-handwriting text-base text-[var(--color-text-muted)] leading-snug">
+                                Bugün için henüz alışkanlık post-it'i tutturulmadı.
+                              </p>
+                              <button
+                                type="button"
+                                (click)="openQuickHabitFromAgenda()"
+                                class="mt-2 px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[11px] font-bold cursor-pointer"
+                              >
+                                + Post-it Tuttur
+                              </button>
+                            } @else {
+                              <span class="text-xl mb-1 opacity-40">🗓️</span>
+                              <p class="font-handwriting text-sm text-[var(--color-text-muted)] leading-snug">
+                                {{ day.dayNumber }} {{ day.monthLong }} • Takvim Yaprağı
+                              </p>
+                            }
+                          </div>
+                        }
+                      </div>
+
+                      <!-- 3. KARE ALT BİLGİ ÇUBUĞU -->
+                      <div
+                        class="pt-1.5 border-t border-[var(--color-border-subtle)] flex items-center justify-between text-[10px] font-mono text-[var(--color-text-muted)] relative z-10 shrink-0"
+                      >
+                        <span>{{ day.isoDate }}</span>
+                        @if (day.habits.length > 0) {
+                          <span class="text-emerald-600 dark:text-emerald-400 font-bold">
+                            ✓ {{ getCompletedCountForDay(day) }}/{{ day.habits.length }}
+                          </span>
+                        } @else {
+                          <span>Eş Kare</span>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </section>
+
+            <!-- Masa Takvimi Üçgen Alt Stand Tabanı (3D Desk Stand Base) -->
+            <div
+              class="mx-4 h-3 rounded-b-2xl bg-gradient-to-b from-slate-700 to-slate-900 dark:from-slate-800 dark:to-slate-950 border-x border-b border-slate-600/40 shadow-lg"
+            ></div>
+            <div
+              class="mx-8 h-2 rounded-b-xl bg-slate-900/40 dark:bg-black/50 blur-[1px]"
+            ></div>
+          </div>
+        </div>
+      }
+
+      <!-- MODALLAR (Süre Doldu / Tek Odak / Silme Onayı) -->
+      <app-dashboard-modals
+        [timeExpiredHabit]="timeExpiredModalHabit()"
+        [singleTaskWarning]="singleTaskWarningModal()"
+        [deleteConfirmHabit]="deleteConfirmModalHabit()"
+        (closeTimeExpired)="closeTimeExpiredModal()"
+        (completeHabit)="completeHabit($event)"
+        (extraTimeAdded)="addExtraTime($event.habitId, $event.minutes)"
+        (closeSingleTaskWarning)="closeSingleTaskWarningModal()"
+        (switchToAttemptedHabit)="pauseRunningAndStartAttempted()"
+        (closeDeleteConfirm)="closeDeleteConfirmModal()"
+        (confirmDelete)="confirmDeleteHabit()"
+      />
+    </div>

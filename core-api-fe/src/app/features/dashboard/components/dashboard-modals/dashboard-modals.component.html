@@ -1,0 +1,306 @@
+<!-- 1. SÜRE DOLDU UYARI POPUP'I (POMODORO NOTIFICATION MODAL) -->
+@if (timeExpiredHabit(); as expiredHabit) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+  >
+    <div
+      class="max-w-md w-full rounded-3xl border border-indigo-500/30 bg-[var(--color-bg-card)] p-6 space-y-5 shadow-2xl text-[var(--color-text-main)]"
+    >
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl animate-bounce">⏰</span>
+          <div>
+            <h3 class="text-base font-bold text-[var(--color-text-main)]">
+              Süre Doldu! Odak Tamamlandı
+            </h3>
+            <span class="text-[11px] text-[var(--color-text-muted)]"
+              >Atomik Alışkanlık Pomodoro Sayacı</span
+            >
+          </div>
+        </div>
+        <button
+          type="button"
+          (click)="closeTimeExpired.emit()"
+          class="p-1 rounded-lg text-[var(--color-text-muted)] hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+          title="Kapat"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3.5 text-xs leading-relaxed">
+        <div
+          class="p-3.5 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] space-y-1"
+        >
+          <div class="font-bold text-sm text-[var(--color-text-main)]">
+            {{ expiredHabit.title }}
+          </div>
+          <div class="text-[11px] text-[var(--color-text-muted)] flex items-center gap-2">
+            <span>🏷️ {{ expiredHabit.categoryLabel }}</span>
+            <span>•</span>
+            <span>📍 {{ expiredHabit.targetLocation }}</span>
+          </div>
+        </div>
+
+        <p class="text-[var(--color-text-muted)]">
+          Tebrikler! Bu alışkanlık için belirlediğiniz
+          <strong class="text-indigo-600 dark:text-indigo-400 font-mono"
+            >{{ expiredHabit.targetMinutes }} dakikalık</strong
+          >
+          odaklanma süresi başarıyla doldu. Şimdi ne yapmak istersiniz?
+        </p>
+
+        <div class="space-y-3 pt-1">
+          <button
+            type="button"
+            (click)="completeHabit.emit(expiredHabit.id)"
+            class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
+          >
+            <span>🏆</span>
+            <span
+              >Alışkanlığı Tamamla (+{{ expiredHabit.rewardXp }} XP & Kategori Rozetini Kazan)</span
+            >
+          </button>
+
+          <div
+            class="p-3.5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] space-y-2.5"
+          >
+            <div class="flex items-center justify-between text-[11px] font-semibold text-[var(--color-text-main)]">
+              <span class="flex items-center gap-1">
+                <span>⏱️</span>
+                <span>Akışı Sürdür: Ek Süre Ekle</span>
+              </span>
+              <span class="text-[10px] text-indigo-500 font-medium">Hızlı Seçenekler 👇</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                (click)="onAddExtraTime(expiredHabit.id, 5)"
+                class="py-2 px-2.5 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:border-emerald-500/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 text-xs font-bold text-[var(--color-text-main)] transition-all cursor-pointer text-center"
+              >
+                +5 Dakika
+              </button>
+              <button
+                type="button"
+                (click)="onAddExtraTime(expiredHabit.id, 10)"
+                class="py-2 px-2.5 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:border-emerald-500/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 text-xs font-bold text-[var(--color-text-main)] transition-all cursor-pointer text-center"
+              >
+                +10 Dakika
+              </button>
+              <button
+                type="button"
+                (click)="onAddExtraTime(expiredHabit.id, 15)"
+                class="py-2 px-2.5 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] hover:border-emerald-500/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 text-xs font-bold text-[var(--color-text-main)] transition-all cursor-pointer text-center"
+              >
+                +15 Dakika
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <input
+                type="number"
+                min="1"
+                max="120"
+                [(ngModel)]="customExtensionMinutes"
+                class="w-20 px-2.5 py-1.5 text-xs rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] text-center font-bold"
+              />
+              <span class="text-[11px] text-[var(--color-text-muted)] font-medium">dakika</span>
+              <button
+                type="button"
+                (click)="onAddExtraTime(expiredHabit.id, customExtensionMinutes)"
+                class="flex-1 py-1.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition-all cursor-pointer"
+              >
+                Süreyi Uzat
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- 2. TEK ODAK KURALI (MÜKERRER SAYAÇ ÖNLEME) UYARI MODAL'I -->
+@if (singleTaskWarning(); as warningData) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+  >
+    <div
+      class="max-w-md w-full rounded-3xl border border-amber-500/30 bg-[var(--color-bg-card)] p-6 space-y-5 shadow-2xl text-[var(--color-text-main)]"
+    >
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl p-1.5 rounded-xl bg-amber-500/10 text-amber-500">⚠️</span>
+          <div>
+            <h3 class="text-base font-bold text-[var(--color-text-main)]">
+              Tek Odak Kuralı Devrede!
+            </h3>
+            <span class="text-[11px] text-[var(--color-text-muted)]"
+              >Kaizen: Muda (Dağınıklık) Önleme İlkesi</span
+            >
+          </div>
+        </div>
+        <button
+          type="button"
+          (click)="closeSingleTaskWarning.emit()"
+          class="p-1 rounded-lg text-[var(--color-text-muted)] hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+          title="Kapat"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs leading-relaxed">
+        <div
+          class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-200 space-y-1.5"
+        >
+          <div class="font-bold flex items-center gap-1.5 text-xs">
+            <span>🎯</span>
+            <span>Aynı Anda Tek Bir Göreve Odaklanabilirsiniz!</span>
+          </div>
+          <p class="text-[11.5px] leading-relaxed">
+            "Aynı anda birden çok işin yapılması odağı ve verimliliği düşürür! Başka bir
+            alışkanlığa başlamadan önce devam eden alışkanlıkları durdur/tamamla."
+          </p>
+        </div>
+
+        <div
+          class="p-3 rounded-2xl bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] space-y-1.5"
+        >
+          <div class="flex items-center justify-between">
+            <span
+              class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1"
+            >
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              Şu Anda Devam Eden Alışkanlık
+            </span>
+            <span class="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">
+              ⏱️ {{ formatTime(warningData.runningHabit.remainingSeconds) }}
+            </span>
+          </div>
+          <div class="font-semibold text-xs text-[var(--color-text-main)]">
+            {{ warningData.runningHabit.title }}
+          </div>
+          <div class="text-[10px] text-[var(--color-text-muted)] flex items-center gap-2">
+            <span>🏷️ {{ warningData.runningHabit.categoryLabel }}</span>
+            <span>•</span>
+            <span>📍 {{ warningData.runningHabit.targetLocation }}</span>
+          </div>
+        </div>
+
+        <div
+          class="p-3 rounded-2xl bg-[var(--color-bg-subtle)] border border-dashed border-[var(--color-border-subtle)] space-y-1"
+        >
+          <div class="text-[10px] font-semibold text-[var(--color-text-muted)] flex items-center gap-1">
+            <span>🚀</span>
+            <span>Başlatılmak İstenen Yeni Alışkanlık:</span>
+          </div>
+          <div class="font-medium text-xs text-[var(--color-text-main)]">
+            {{ warningData.attemptedHabit.title }} ({{ warningData.attemptedHabit.targetMinutes }} dk)
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <button
+            type="button"
+            (click)="switchToAttemptedHabit.emit()"
+            class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+          >
+            <span>⏸️</span>
+            <span>Devam Edeni Duraklat & Yenisini Başlat</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="closeSingleTaskWarning.emit()"
+            class="w-full py-2.5 px-4 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] hover:bg-[var(--color-bg-card)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] font-semibold text-xs transition-all cursor-pointer text-center"
+          >
+            Anladım, Devam Eden Göreve Geri Dön
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- 3. ALIŞKANLIK SİLME ONAY POPUP'I (DELETE CONFIRMATION MODAL) -->
+@if (deleteConfirmHabit(); as habitToDelete) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+    (click)="closeDeleteConfirm.emit()"
+  >
+    <div
+      class="max-w-md w-full rounded-3xl border border-rose-500/30 bg-[var(--color-bg-card)] p-6 space-y-5 shadow-2xl text-[var(--color-text-main)] animate-scale-up"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl p-2 rounded-2xl bg-rose-500/10 text-rose-500">🗑️</span>
+          <div>
+            <h3 class="text-base font-bold text-[var(--color-text-main)]">
+              Alışkanlığı Silmek İstediğinize Emin Misiniz?
+            </h3>
+            <span class="text-[11px] text-[var(--color-text-muted)]">Bu işlem geri alınamaz</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          (click)="closeDeleteConfirm.emit()"
+          class="p-1.5 rounded-xl text-[var(--color-text-muted)] hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer transition-all"
+          title="Kapat"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs leading-relaxed">
+        <div
+          class="p-3.5 rounded-2xl bg-rose-500/5 border border-rose-500/20 text-[var(--color-text-main)] space-y-2"
+        >
+          <div class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+            <span>⚠️</span>
+            <span>Silinecek Alışkanlık:</span>
+          </div>
+          <div class="text-sm font-bold text-[var(--color-text-main)]">
+            {{ habitToDelete.title }}
+          </div>
+          <div class="flex items-center gap-2 text-[10px] text-[var(--color-text-muted)] flex-wrap pt-0.5">
+            <span class="px-2 py-0.5 rounded-md bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)] font-medium">
+              🏷️ {{ habitToDelete.categoryLabel }}
+            </span>
+            <span>•</span>
+            <span>📍 {{ habitToDelete.targetLocation }}</span>
+            <span>•</span>
+            <span>⏱️ {{ habitToDelete.targetMinutes }} dk</span>
+          </div>
+        </div>
+
+        <p class="text-[11.5px] text-[var(--color-text-muted)] leading-relaxed">
+          Bu alışkanlığı sildiğinizde; ilgili <strong>hedef kimlik oyları</strong>,
+          <strong>kazanılan kategori rozeti</strong> ve
+          <strong>günlük program kaydı</strong> sistemden kaldırılacaktır.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button
+            type="button"
+            (click)="closeDeleteConfirm.emit()"
+            class="py-2.5 px-4 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] hover:bg-[var(--color-bg-card)] text-[var(--color-text-main)] font-semibold text-xs transition-all cursor-pointer text-center"
+          >
+            Vazgeç
+          </button>
+
+          <button
+            type="button"
+            (click)="confirmDelete.emit()"
+            class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md hover:shadow-rose-500/25 active:scale-95"
+          >
+            <span>🗑️</span>
+            <span>Evet, Sil</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
