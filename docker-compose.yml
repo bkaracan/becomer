@@ -1,0 +1,81 @@
+name: becomer
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: core-api-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-core_api_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-core_api_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - becomer-network
+
+  core-api-service:
+    build:
+      context: ./core-api-service
+      dockerfile: Dockerfile
+    container_name: core-api-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: ./core-api-service/.env
+        required: false
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-docker}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    networks:
+      - becomer-network
+
+  core-api-fe:
+    build:
+      context: ./core-api-fe
+      dockerfile: Dockerfile
+      args:
+        BUILD_CONFIGURATION: ${FE_BUILD_CONFIGURATION:-docker}
+    container_name: core-api-fe
+    restart: unless-stopped
+    depends_on:
+      core-api-service:
+        condition: service_healthy
+    ports:
+      - "${FE_PORT:-4200}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - becomer-network
+
+networks:
+  becomer-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
